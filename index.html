@@ -1,0 +1,1240 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0a1a3f">
+<title>Der Brief nach Brüssel – ein Escape Game zu Österreich und der EU</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23003399'/%3E%3Cpath fill='%23ffcc00' d='M16 6l2.4 5 5.4.6-4 3.7 1.1 5.4L16 18l-4.9 2.7 1.1-5.4-4-3.7 5.4-.6z'/%3E%3C/svg%3E">
+<style>
+:root{--blue:#0a2a6e;--blue2:#14408f;--gold:#ffcc00;--ink:#1b2333;--paper:#fbfaf6;--ok:#1f8f4f;--no:#c0392b;--line:#d9dde6}
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;color:var(--ink);-webkit-tap-highlight-color:transparent}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.45))}
+#cross{position:fixed;left:50%;top:50%;width:8px;height:8px;margin:-4px;border-radius:50%;background:rgba(255,255,255,.55);box-shadow:0 0 0 2px rgba(0,0,0,.25);pointer-events:none;transition:.15s}
+#cross.on{width:18px;height:18px;margin:-9px;background:transparent;border:2px solid var(--gold)}
+#hint{position:fixed;left:50%;top:calc(50% + 26px);transform:translateX(-50%);background:rgba(10,20,45,.82);color:#fff;padding:6px 14px;border-radius:20px;font-size:14px;opacity:0;transition:.2s;pointer-events:none;white-space:nowrap;border:1px solid rgba(255,204,0,.5)}
+#hint.on{opacity:1}
+#hud{position:fixed;left:12px;top:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;pointer-events:none}
+.panel{background:rgba(8,18,44,.78);color:#fff;border-radius:12px;padding:10px 14px;backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.12)}
+#roomname{font-weight:700;font-size:15px;color:var(--gold)}#roomgoal{font-size:13px;opacity:.85;margin-top:2px;max-width:340px}
+#tasks{margin:6px 0 0;padding:0;list-style:none;font-size:13px}#tasks li{opacity:.8}#tasks li.ok{color:var(--gold);opacity:1}
+#right{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+#stars{font-size:17px;letter-spacing:1px}.st{color:rgba(255,255,255,.22)}.st.cur{color:rgba(255,255,255,.45)}.st.on{color:var(--gold);text-shadow:0 0 6px rgba(255,204,0,.7)}
+#starnum{font-size:12px;text-align:right;opacity:.8}
+#menubtn{pointer-events:auto;background:var(--gold);color:#0a1a3f;border:0;font-weight:700;border-radius:10px;padding:9px 14px;font-size:14px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+#toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,30px);background:rgba(8,18,44,.92);color:#fff;padding:12px 18px;border-radius:12px;opacity:0;transition:.3s;pointer-events:none;max-width:90vw;text-align:center;border:1px solid rgba(255,204,0,.4)}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+#joy{position:fixed;width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.35);display:none;pointer-events:none}
+#knob{position:absolute;left:35px;top:35px;width:40px;height:40px;border-radius:50%;background:rgba(255,204,0,.7)}
+#modalwrap{position:fixed;inset:0;background:rgba(3,8,22,.55);display:none;align-items:center;justify-content:center;padding:14px;z-index:10}
+#modalwrap.on{display:flex;animation:fi .2s}
+@keyframes fi{from{opacity:0}to{opacity:1}}
+#modal{background:var(--paper);border-radius:16px;max-width:620px;width:100%;max-height:calc(100% - 10px);overflow:auto;padding:20px 22px;box-shadow:0 20px 60px rgba(0,0,0,.5);border-top:6px solid var(--blue2)}
+#modal.wide{max-width:860px}
+#modal h2{margin:0 0 6px;font-size:22px;color:var(--blue)}#modal h3{color:var(--blue);margin:16px 0 6px}
+.phead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:6px}
+.x{border:0;background:#e8ebf2;border-radius:50%;width:34px;height:34px;font-size:16px;cursor:pointer;flex:none}
+.tag{display:inline-block;font-size:12px;font-weight:600;color:#fff;background:var(--blue2);padding:2px 9px;border-radius:10px;margin-bottom:6px}
+.intro{font-style:italic;color:#445;margin:4px 0 10px}.prompt{font-weight:600;margin:12px 0 8px}
+.small{font-size:13px;color:#556}
+.btns{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px}
+button{font:inherit}
+.btns button,.taskbtn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 16px;cursor:pointer;font-weight:600}
+.btns button.pri,button.pri{background:var(--blue2);color:#fff;border-color:var(--blue2);border-radius:10px;padding:10px 18px;font-weight:700;cursor:pointer;border:1px solid var(--blue2)}
+.btns button.ghost{background:#fff8dc;border-color:#e8d48a}
+button:disabled{opacity:.45;cursor:default}
+.stagebar{display:flex;gap:6px;margin:6px 0}.stagebar span{font-size:12px;padding:3px 10px;border-radius:10px;background:#e8ebf2;color:#667}.stagebar .c{background:var(--blue2);color:#fff}.stagebar .d{background:#cfe9d9;color:#1f6f3f}
+.fb{margin-top:12px;border-radius:10px;padding:0;font-size:14.5px}.fb.ok,.fb.no,.fb.info{padding:10px 14px}
+.fb.ok{background:#e4f5ea;border:1px solid #9fd5b3}.fb.no{background:#fdecea;border:1px solid #f2b8b0}.fb.info{background:#eef2fb;border:1px solid #c9d4ef}
+.hintbox .h{background:#fff8dc;border:1px solid #eedc95;border-radius:10px;padding:9px 13px;margin-top:8px;font-size:14px}
+.okbox{background:#e4f5ea;border:1px solid #9fd5b3;border-radius:10px;padding:10px 14px;margin:8px 0}
+.learn{background:#eef2fb;border-left:4px solid var(--blue2);padding:10px 14px;border-radius:6px;margin:10px 0;font-size:14.5px}
+.order{list-style:none;padding:0;margin:0}.order li{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:6px 0}
+.order .n{flex:none;width:26px;height:26px;border-radius:50%;background:var(--blue2);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+.order .t{flex:1;font-size:14.5px}.order .mv{display:flex;flex-direction:column;gap:3px}.order .mv button{border:1px solid var(--line);background:#f4f6fa;border-radius:6px;width:34px;height:24px;cursor:pointer;font-size:11px}
+.order li.good,.catrow.good,.arow.good{border-color:#6cc08b;background:#effaf3}.order li.bad,.catrow.bad,.arow.bad{border-color:#e59a90;background:#fff3f1}
+.q{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}.qq{font-weight:600;margin-bottom:8px}
+.opt{display:block;width:100%;text-align:left;border:1px solid var(--line);background:#f8f9fc;border-radius:9px;padding:9px 12px;margin:5px 0;cursor:pointer;font-size:14.5px;line-height:1.35}
+.opt.sel{border-color:var(--blue2);background:#e7edfb;box-shadow:inset 3px 0 0 var(--blue2)}.opt.good{border-color:var(--ok);background:#e4f5ea}.opt.bad{border-color:var(--no);background:#fdecea}
+.qfb{font-size:13.5px;color:#8a2a1f;margin-top:4px}.catrow.good .qfb{color:#1f6f3f}
+.catrow{background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 11px;margin:7px 0}.catrow .t{font-size:14.5px;margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{border:1px solid #c8cfdd;background:#f4f6fa;border-radius:18px;padding:6px 13px;cursor:pointer;font-size:13.5px}.chip.sel{background:var(--blue2);color:#fff;border-color:var(--blue2)}.chip.big{padding:10px 20px;font-size:15px;font-weight:600}
+.arow{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;margin:8px 0;display:grid;grid-template-columns:160px minmax(0,1fr);gap:6px 10px;align-items:center}.arow label{min-width:0;grid-column:2}.arow .aname{grid-row:1/3}
+.arow .aname{font-weight:700;color:var(--blue)}.arow label{display:flex;flex-direction:column;font-size:11px;color:#667;gap:2px}.arow select{font:inherit;font-size:13.5px;padding:7px;border-radius:8px;border:1px solid #c8cfdd;width:100%;max-width:100%;background:#fff;color:var(--ink);text-overflow:ellipsis}
+@media(max-width:700px){.arow{grid-template-columns:1fr}}
+.src{background:#f6f0dd;border:1px solid #d9c99a;border-radius:10px;padding:12px 16px;font-family:Georgia,serif;font-size:14.5px;line-height:1.5}.src p{margin:6px 0}.srch{font-family:"Segoe UI",sans-serif;font-size:12px;font-weight:700;color:#7a5a20;text-transform:uppercase;letter-spacing:.4px}.srcf{font-family:"Segoe UI",sans-serif;font-size:12px;color:#7a5a20;margin-top:6px}
+.qmv .qtask{background:#eef2fb;border-radius:10px;padding:10px 12px;font-size:14.5px}
+.cgrid{display:grid;grid-template-columns:repeat(9,1fr);gap:5px;margin:10px 0}@media(max-width:700px){.cgrid{grid-template-columns:repeat(6,1fr)}}
+.cty{border:0;border-radius:8px;padding:6px 2px;cursor:pointer;color:#fff;display:flex;flex-direction:column;align-items:center;line-height:1.1}.cty small{font-size:10px;opacity:.9}.cty.y{background:#1f8f4f}.cty.n{background:#b33a3a}.cty.lock{cursor:default;opacity:.92}
+.meters{display:grid;gap:6px;margin-top:10px}.m .ml{font-size:13px}.bar{position:relative;height:12px;background:#e3e7ef;border-radius:6px;overflow:hidden}.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:6px;transition:width .25s}.bar i.g{background:#2ea463}.bar i.r{background:#d0574b}.bar s{position:absolute;top:-2px;bottom:-2px;width:2px;background:#111}
+.qact{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:6px}.gtxt{color:var(--ok)}.rtxt{color:var(--no)}
+textarea{width:100%;font:inherit;font-size:15px;line-height:1.5;padding:12px;border-radius:10px;border:1px solid #c8cfdd;resize:vertical;background:#fff;color:var(--ink)}
+.cnt{font-size:12.5px;color:#a05a00;text-align:right;margin-top:3px}.cnt.okc{color:var(--ok)}
+.op{background:#f1f4fa;border-radius:10px;padding:9px 12px;margin-bottom:8px;font-size:13.5px}
+.horizon{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:10px;font-size:14px}.hz{display:block;margin:6px 0;cursor:pointer}
+.mytext{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px;white-space:pre-wrap}
+.solved{text-align:center}.solved .learn{text-align:left}.bigstar{font-size:72px;color:var(--gold);text-shadow:0 0 20px rgba(255,204,0,.8);animation:pop .6s}
+@keyframes pop{0%{transform:scale(.2) rotate(-90deg);opacity:0}70%{transform:scale(1.2)}100%{transform:scale(1)}}
+.flag{position:relative;width:170px;height:170px;margin:6px auto 10px;background:#003399;border-radius:12px}.flag span{position:absolute;left:73px;top:68px;color:var(--gold);font-size:24px;opacity:0;animation:fi .4s forwards}
+.tasklist{padding-left:20px}.tasklist li{margin:4px 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}@media(max-width:600px){.grid2{grid-template-columns:1fr}}
+.taskbtn{text-align:left;display:flex;flex-direction:column;gap:2px}.taskbtn small{font-weight:400;color:#667}.taskbtn.ok{background:#fffbe6;border-color:#eedc95}
+/* Startbildschirm */
+#start{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:16px;background:radial-gradient(ellipse at 30% 20%,#1d4cb0,#0a1a3f 60%,#050c22);transition:opacity .6s;overflow:auto}
+#start.off{opacity:0;pointer-events:none}
+#start .card{max-width:660px;width:100%;color:#fff;text-align:center}
+.ring{width:140px;height:140px;margin:0 auto 6px;position:relative}.ring span{position:absolute;left:58px;top:56px;color:var(--gold);font-size:24px}
+#start h1{font-family:Georgia,serif;font-size:42px;margin:6px 0 2px;letter-spacing:.5px}#start .sub{color:#c9d6ff;font-size:16px;margin-bottom:18px}
+#start .story{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);border-radius:14px;padding:14px 18px;text-align:left;font-size:15px;line-height:1.5}
+#start input{font:inherit;font-size:16px;padding:12px 14px;border-radius:10px;border:2px solid transparent;width:100%;max-width:340px;margin:14px 0 8px;text-align:center}#start input.err{border-color:#ff8a7a}
+#start .sbtn{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+#start button{font:inherit;font-weight:700;font-size:16px;border:0;border-radius:12px;padding:13px 26px;cursor:pointer}
+#btnstart{background:var(--gold);color:#0a1a3f}#btnnew,#btnteacher{background:rgba(255,255,255,.14);color:#fff}
+#ctrlinfo{font-size:13px;color:#c9d6ff;margin-top:14px;line-height:1.5}
+#teacher{display:none;text-align:left;background:#fff;color:var(--ink);border-radius:14px;padding:14px 18px;margin-top:14px;font-size:14px;line-height:1.5}#teacher.on{display:block}#teacher h3{margin:4px 0;color:var(--blue)}
+#nogl{display:none;position:fixed;inset:0;z-index:30;background:#0a1a3f;color:#fff;align-items:center;justify-content:center;text-align:center;padding:20px}
+/* Bericht */
+.report{font-size:14px}.rhead{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid var(--blue2);padding-bottom:8px;margin-bottom:10px}.report h1{font-size:22px;margin:0;color:var(--blue)}.report .sub{font-size:13px;color:#556}.rstars{color:#d4a800;font-size:18px}
+.report h2{font-size:17px;color:var(--blue);border-bottom:1px solid var(--line);padding-bottom:3px;margin-top:18px}.report h3{font-size:15px}.report h3 span{font-weight:400;font-size:12.5px;color:#667}
+.report table{border-collapse:collapse;width:100%;font-size:13px}.report td,.report th{border:1px solid var(--line);padding:5px 7px;text-align:left}.report th{background:#eef2fb}
+.meta td:nth-child(odd){color:#667;width:12%}.m1{color:var(--ok);font-weight:700}.m2{color:#b07a00;font-weight:700}.m3{color:#8a4ab0;font-weight:700}.m0{color:#999}
+.wt .task{font-style:italic;color:#445}.wt .ans{border:1px solid var(--line);border-radius:8px;padding:10px;background:#fff;min-height:60px}.fbline{color:#888;margin-top:8px;font-size:12.5px}
+ul.src{font-family:inherit;background:none;border:0;padding-left:20px}ul.src span{font-size:11.5px;color:#557;word-break:break-all}.note{font-size:12.5px;color:#556;border-top:1px solid var(--line);padding-top:8px}
+#printarea{display:none}
+@media print{body{overflow:visible;background:#fff;height:auto}body>*:not(#printarea){display:none!important}#printarea{display:block;padding:0 6mm}.report h2{break-after:avoid}.wt{break-inside:avoid}}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas><div id="vig"></div>
+<div id="cross"></div><div id="hint"></div>
+<div id="hud"><div class="panel"><div id="roomname"></div><div id="roomgoal"></div><ul id="tasks"></ul></div>
+<div id="right"><div class="panel"><div id="stars"></div><div id="starnum"></div></div><button id="menubtn">☰ Menü &amp; Aufgaben</button></div></div>
+<div id="toast"></div><div id="joy"><div id="knob"></div></div>
+<div id="modalwrap"><div id="modal"></div></div>
+<div id="printarea" class="report"></div>
+<div id="nogl"><div><h2>WebGL wird nicht unterstützt</h2><p>Bitte öffne das Spiel in einem aktuellen Browser (Chrome, Edge, Firefox oder Safari).</p></div></div>
+<div id="start"><div class="card">
+  <div class="ring"><span style="transform:translate(0.0px,-52.0px)">★</span><span style="transform:translate(26.0px,-45.0px)">★</span><span style="transform:translate(45.0px,-26.0px)">★</span><span style="transform:translate(52.0px,-0.0px)">★</span><span style="transform:translate(45.0px,26.0px)">★</span><span style="transform:translate(26.0px,45.0px)">★</span><span style="transform:translate(0.0px,52.0px)">★</span><span style="transform:translate(-26.0px,45.0px)">★</span><span style="transform:translate(-45.0px,26.0px)">★</span><span style="transform:translate(-52.0px,0.0px)">★</span><span style="transform:translate(-45.0px,-26.0px)">★</span><span style="transform:translate(-26.0px,-45.0px)">★</span></div>
+  <h1>Der Brief nach Brüssel</h1>
+  <div class="sub">Ein Escape Game zu Österreichs Weg in die EU und zur Funktionsweise der Europäischen Union · 12. Schulstufe</div>
+  <div class="story">Bei einer Exkursion ins <b>Europa-Archiv</b> verlierst du deine Gruppe – und die Sicherheitstüren schließen sich. Drei Räume trennen dich vom Ausgang: das Archiv in Wien, der Saal der Institutionen in Brüssel und das Café Europa. Jede gelöste Aufgabe lässt einen der <b>zwölf Sterne der Europaflagge</b> aufleuchten. Leuchten alle Sterne eines Raumes, öffnet sich die nächste Tür.<br><br>📘 <b>Halte dein Schulbuch bereit:</b> Die Antworten findest du dort oder in den Materialien im Spiel.</div>
+  <input id="pname" placeholder="Dein Name (für den Lernbericht)" maxlength="60" autocomplete="off">
+  <div class="sbtn"><button id="btnstart">Spiel starten</button><button id="btnnew" style="display:none">Neu beginnen</button><button id="btnteacher">Info für Lehrkräfte</button></div>
+  <div id="ctrlinfo"></div>
+  <div id="teacher">
+    <h3>Überblick</h3>
+    <p><b>Zielgruppe:</b> 12. Schulstufe (Geschichte und Politische Bildung). <b>Dauer:</b> ca. 60–90 Minuten. Der Fortschritt wird im Browser gespeichert.</p>
+    <p><b>Schulbuchbezug:</b> Die Aufgaben sind auf das Schulbuchkapitel zur europäischen Einigung, zu den Organen und Verträgen der EU, zu den Chancen für junge Menschen und zu Kritik und Problemen abgestimmt. Seitenverweise gibt es bewusst nicht – die Schülerinnen und Schüler suchen die Informationen selbst.</p>
+    <p><b>Raum 1 – Archiv Wien:</b> Zeitleiste vom Schuman-Plan bis 1995, Motive der EGKS, EFTA vs. EWG · Quellenanalyse „Brief nach Brüssel“ · Volksabstimmung und Beitritt 1994/95 · schriftlicher Auftrag: EWR oder EU erörtern.<br>
+    <b>Raum 2 – Brüssel:</b> Organe, Zusammensetzung und Aufgaben, Abgrenzung zum Europarat, Quellenkritik an Zahlenangaben · institutionelles Dreieck, Primärrecht, Subsidiarität, Lissabon · interaktive Abstimmungsmaschine zur doppelten Mehrheit (Bevölkerungszahlen 2026), Vergleich mit Nizza · schriftlicher Auftrag: Einflussmöglichkeiten analysieren und die Kritik an „Brüssel“ beurteilen.<br>
+    <b>Raum 3 – Café Europa:</b> vier Freiheiten, Zollunion, Schengen und Euro · Fälle zu Erasmus+/Bologna, Freizügigkeit, Kommunalwahlrecht, Bürgerinitiative, Europäischer Krankenversicherungskarte und Durchsetzung des EU-Rechts · Faktencheck mit Quellenkritik (auch am Schulbuch) · schriftlicher Auftrag: Stellungnahme „Würde man die EU heute gründen?“.</p>
+    <p><b>Kompetenzen:</b> historische Fragekompetenz und Methodenkompetenz (Quellenkritik), politische Sachkompetenz (Institutionen, Verfahren), politische Urteilskompetenz (AFB III-Aufträge mit Operatoren und Erwartungshorizont).</p>
+    <p><b>Hilfesystem:</b> pro Aufgabe ein methodischer Hinweis, eine inhaltliche Hilfe und zuletzt die Lösung. Der Abschlussbericht (Drucken/PDF) zeigt, ob selbstständig, mit Hilfe oder geführt gelöst wurde, und enthält die Schülertexte mit Platz für Rückmeldung.</p>
+    <p><b>Kontroversität:</b> Bei politisch umstrittenen Fragen werden die Positionen beider Seiten dargestellt; die schriftlichen Aufträge verlangen ein eigenes, begründetes Urteil – keine bestimmte Meinung.</p>
+  </div>
+</div></div>
+<script>
+// ===== Mini-WebGL-Engine (eigenständig, ohne externe Bibliotheken) =====
+'use strict';
+const canvas = document.getElementById('gl');
+const gl = canvas.getContext('webgl', { antialias: true, alpha: false });
+if (!gl) { document.getElementById('nogl').style.display = 'flex'; }
+
+// ---------- Mathe ----------
+const M4 = {
+  mul(a, b) { const o = new Float32Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + r] * b[c * 4 + k]; o[c * 4 + r] = s; } return o; },
+  persp(fov, asp, n, f) { const t = 1 / Math.tan(fov / 2), o = new Float32Array(16); o[0] = t / asp; o[5] = t; o[10] = (f + n) / (n - f); o[11] = -1; o[14] = 2 * f * n / (n - f); return o; },
+  lookAt(e, c, u) {
+    let zx = e[0] - c[0], zy = e[1] - c[1], zz = e[2] - c[2]; let l = Math.hypot(zx, zy, zz); zx /= l; zy /= l; zz /= l;
+    let xx = u[1] * zz - u[2] * zy, xy = u[2] * zx - u[0] * zz, xz = u[0] * zy - u[1] * zx; l = Math.hypot(xx, xy, xz); xx /= l; xy /= l; xz /= l;
+    const yx = zy * xz - zz * xy, yy = zz * xx - zx * xz, yz = zx * xy - zy * xx;
+    return new Float32Array([xx, yx, zx, 0, xy, yy, zy, 0, xz, yz, zz, 0, -(xx * e[0] + xy * e[1] + xz * e[2]), -(yx * e[0] + yy * e[1] + yz * e[2]), -(zx * e[0] + zy * e[1] + zz * e[2]), 1]);
+  },
+  ident() { return new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]); },
+  tr(x, y, z, ry) { const c = Math.cos(ry || 0), s = Math.sin(ry || 0); return new Float32Array([c, 0, -s, 0, 0, 1, 0, 0, s, 0, c, 0, x, y, z, 1]); }
+};
+
+// ---------- Shader ----------
+const VS = `attribute vec3 aP;attribute vec3 aN;attribute vec2 aU;attribute vec3 aC;
+uniform mat4 uVP;uniform mat4 uM;varying vec3 vW;varying vec3 vN;varying vec2 vU;varying vec3 vC;
+void main(){vec4 w=uM*vec4(aP,1.);vW=w.xyz;vN=mat3(uM)*aN;vU=aU;vC=aC;gl_Position=uVP*w;}`;
+const FS = `precision mediump float;
+uniform sampler2D uT;uniform vec3 uTint;uniform float uE;uniform vec3 uCam;uniform vec3 uAmb;
+uniform vec3 uLP[6];uniform vec3 uLC[6];uniform float uLR[6];uniform float uHL;uniform float uTime;uniform float uFade;uniform float uRoomH;
+varying vec3 vW;varying vec3 vN;varying vec2 vU;varying vec3 vC;
+void main(){vec4 tx=texture2D(uT,vU);vec3 base=pow(tx.rgb,vec3(2.2))*vC*uTint;
+vec3 n=normalize(vN);if(!gl_FrontFacing)n=-n;vec3 v=normalize(uCam-vW);
+float hemi=.55+.45*n.y;vec3 col=base*uAmb*hemi;
+for(int i=0;i<6;i++){vec3 L=uLP[i]-vW;float d=length(L);L/=d;float a=clamp(1.-d/uLR[i],0.,1.);a*=a;
+float df=max(dot(n,L),0.)*.85+.15;vec3 h=normalize(L+v);float sp=pow(max(dot(n,h),0.),40.)*.18;col+=(base*df+sp)*uLC[i]*a;}
+float ao=mix(.55,1.,smoothstep(0.,.55,vW.y))*mix(.75,1.,smoothstep(0.,.5,uRoomH-vW.y));col*=ao;
+col=mix(col,base*1.6,uE);
+col+=uHL*vec3(.30,.24,.06)*(.65+.35*sin(uTime*5.));
+col=col*(1.+col/6.)/(1.+col);
+col=pow(col,vec3(1./2.2));
+col*=uFade;
+gl_FragColor=vec4(col,1.);}`;
+function mkShader(t, s) { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(o)); return o; }
+const prog = gl.createProgram(); gl.attachShader(prog, mkShader(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, mkShader(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog); gl.useProgram(prog);
+const A = { P: gl.getAttribLocation(prog, 'aP'), N: gl.getAttribLocation(prog, 'aN'), U: gl.getAttribLocation(prog, 'aU'), C: gl.getAttribLocation(prog, 'aC') };
+const U = {}; ['uVP', 'uM', 'uT', 'uTint', 'uE', 'uCam', 'uAmb', 'uHL', 'uTime', 'uFade', 'uRoomH'].forEach(k => U[k] = gl.getUniformLocation(prog, k));
+U.LP = gl.getUniformLocation(prog, 'uLP'); U.LC = gl.getUniformLocation(prog, 'uLC'); U.LR = gl.getUniformLocation(prog, 'uLR');
+gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE);
+
+// ---------- Prozedurale Texturen ----------
+function rng(seed) { let s = seed >>> 0 || 1; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; }
+function makeNoise(seed, n = 64) { const r = rng(seed), g = new Float32Array(n * n); for (let i = 0; i < g.length; i++) g[i] = r(); return (x, y) => { const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi; const sx = xf * xf * (3 - 2 * xf), sy = yf * yf * (3 - 2 * yf); const at = (a, b) => g[((b % n + n) % n) * n + ((a % n + n) % n)]; const a = at(xi, yi), b = at(xi + 1, yi), c = at(xi, yi + 1), d = at(xi + 1, yi + 1); return a + (b - a) * sx + (c - a) * sy + (a - b - c + d) * sx * sy; }; }
+function fbm(nz, x, y, o = 4) { let v = 0, a = .5, f = 1; for (let i = 0; i < o; i++) { v += a * nz(x * f, y * f); a *= .5; f *= 2; } return v; }
+function cnv(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h || w; return c; }
+function pixTex(size, seed, fn) { const c = cnv(size), x = c.getContext('2d'), id = x.createImageData(size, size), nz = makeNoise(seed); for (let j = 0; j < size; j++) for (let i = 0; i < size; i++) { const p = fn(i / size, j / size, nz, i, j), k = (j * size + i) * 4; id.data[k] = p[0]; id.data[k + 1] = p[1]; id.data[k + 2] = p[2]; id.data[k + 3] = 255; } x.putImageData(id, 0, 0); return c; }
+const clamp255 = v => Math.max(0, Math.min(255, v | 0));
+const TEX = {};
+function glTex(c, repeat = true) {
+  const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
+  const pot = (c.width & (c.width - 1)) === 0 && (c.height & (c.height - 1)) === 0;
+  if (pot) { gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); }
+  else gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  const w = pot && repeat ? gl.REPEAT : gl.CLAMP_TO_EDGE;
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, w); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, w);
+  const ext = gl.getExtension('EXT_texture_filter_anisotropic'); if (ext && pot) gl.texParameterf(gl.TEXTURE_2D, ext.TEXTURE_MAX_ANISOTROPY_EXT, 8);
+  return t;
+}
+function tex(name) { return TEX[name] || (TEX[name] = glTex(TEXGEN[name]())); }
+const TEXGEN = {
+  white: () => { const c = cnv(4); const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 4, 4); return c; },
+  plaster: () => pixTex(256, 3, (u, v, nz) => { const n = fbm(nz, u * 16, v * 16, 4); const k = 225 + n * 30; return [k, k - 3, k - 10]; }),
+  wood: () => pixTex(512, 7, (u, v, nz) => { const g = fbm(nz, u * 4, v * 40, 3); const r = Math.sin((u * 30 + g * 6)) * .5 + .5; const k = .55 + .25 * r + .2 * fbm(nz, u * 60, v * 4, 2); return [clamp255(150 * k), clamp255(95 * k), clamp255(55 * k)]; }),
+  darkwood: () => pixTex(512, 11, (u, v, nz) => { const g = fbm(nz, u * 3, v * 30, 3); const r = Math.sin((u * 26 + g * 7)) * .5 + .5; const k = .5 + .3 * r + .2 * fbm(nz, u * 50, v * 5, 2); return [clamp255(92 * k), clamp255(55 * k), clamp255(32 * k)]; }),
+  lightwood: () => pixTex(512, 13, (u, v, nz) => { const g = fbm(nz, u * 3, v * 30, 3); const r = Math.sin((u * 22 + g * 5)) * .5 + .5; const k = .78 + .14 * r + .08 * fbm(nz, u * 50, v * 5, 2); return [clamp255(212 * k), clamp255(178 * k), clamp255(132 * k)]; }),
+  parquet: () => pixTex(512, 5, (u, v, nz, i, j) => {
+    const pw = 64, ph = 256, row = Math.floor(j / ph * 2) % 2; const col = Math.floor((i + (row ? pw / 2 : 0)) / pw); const plank = col * 7 + Math.floor(j / (ph / 2));
+    const lx = ((i + (row ? pw / 2 : 0)) % pw), ly = j % (ph / 2); const edge = (lx < 2 || ly < 2) ? .55 : 1;
+    const tone = .75 + .25 * ((plank * 9301 + 49297) % 233280) / 233280; const g = fbm(nz, u * 6 + plank, v * 60, 3);
+    const k = tone * (.9 + .1 * Math.sin(u * 70 + g * 4)) * edge; return [clamp255(165 * k), clamp255(108 * k), clamp255(62 * k)];
+  }),
+  marble: () => pixTex(512, 17, (u, v, nz) => { const t = fbm(nz, u * 6, v * 6, 5); const vein = Math.pow(Math.abs(Math.sin((u + v) * 9 + t * 9)), .25); const k = 205 + 45 * vein; return [k, k - 2, k - 6]; }),
+  stone: () => pixTex(512, 19, (u, v, nz, i, j) => { const ti = 128; const ex = (i % ti < 3 || j % ti < 3) ? .7 : 1; const n = fbm(nz, u * 20, v * 20, 4); const t = ((Math.floor(i / ti) * 31 + Math.floor(j / ti) * 17) % 7) / 7; const k = (180 + 40 * n + 20 * t) * ex; return [k, k - 4, k - 12]; }),
+  carpetRed: () => pixTex(256, 23, (u, v, nz, i, j) => { const n = fbm(nz, u * 40, v * 40, 3); const border = (u < .06 || u > .94 || v < .06 || v > .94) ? 1 : 0; const pat = ((i >> 4) + (j >> 4)) % 2 ? .92 : 1; const k = (.7 + .3 * n) * pat; return border ? [clamp255(190 * k), clamp255(150 * k), clamp255(70 * k)] : [clamp255(120 * k), clamp255(28 * k), clamp255(32 * k)]; }),
+  carpetBlue: () => pixTex(256, 29, (u, v, nz) => { const n = fbm(nz, u * 50, v * 50, 3); const k = .75 + .25 * n; return [clamp255(30 * k), clamp255(55 * k), clamp255(125 * k)]; }),
+  fabric: () => pixTex(128, 31, (u, v, nz, i, j) => { const w = ((i % 4 < 2) ^ (j % 4 < 2)) ? .92 : 1; const k = (.8 + .2 * fbm(nz, u * 30, v * 30, 2)) * w; return [clamp255(230 * k), clamp255(230 * k), clamp255(230 * k)]; }),
+  leather: () => pixTex(128, 37, (u, v, nz) => { const k = .75 + .25 * fbm(nz, u * 30, v * 30, 4); return [clamp255(120 * k), clamp255(50 * k), clamp255(30 * k)]; }),
+  metal: () => pixTex(128, 41, (u, v, nz) => { const k = .85 + .15 * fbm(nz, u * 4, v * 80, 2); return [clamp255(200 * k), clamp255(203 * k), clamp255(208 * k)]; }),
+  leaves: () => pixTex(128, 43, (u, v, nz) => { const n = fbm(nz, u * 16, v * 16, 4); const k = .5 + .7 * n; return [clamp255(50 * k), clamp255(120 * k), clamp255(45 * k)]; }),
+  wallpaper: () => { const c = cnv(256), x = c.getContext('2d'); x.fillStyle = '#7d2f2f'; x.fillRect(0, 0, 256, 256); x.strokeStyle = 'rgba(230,190,120,.35)'; x.lineWidth = 3;
+    for (let k = 0; k < 2; k++) for (let l = 0; l < 2; l++) { const cx = 64 + k * 128, cy = 64 + l * 128; x.beginPath(); x.ellipse(cx, cy, 28, 44, 0, 0, Math.PI * 2); x.stroke(); x.beginPath(); x.moveTo(cx, cy - 44); x.lineTo(cx, cy + 44); x.stroke(); x.beginPath(); x.arc(cx, cy, 8, 0, Math.PI * 2); x.stroke(); }
+    for (let k = 0; k < 2; k++) for (let l = 0; l < 2; l++) { x.fillStyle = 'rgba(230,190,120,.25)'; x.beginPath(); x.arc(k * 128, l * 128, 10, 0, Math.PI * 2); x.fill(); }
+    return c; },
+  stripes: () => { const c = cnv(256), x = c.getContext('2d'); x.fillStyle = '#e9e4d6'; x.fillRect(0, 0, 256, 256); for (let i = 0; i < 256; i += 32) { x.fillStyle = '#ddd5c1'; x.fillRect(i, 0, 14, 256); } return c; },
+  books: () => { const c = cnv(512), x = c.getContext('2d'), r = rng(99); const cols = ['#6b1e1e', '#1e3a5f', '#2f4f2f', '#5a4632', '#7a5c1e', '#3d2b4f', '#8a3b12', '#22303a', '#5c5c5c', '#99772e'];
+    for (let y = 0; y < 512; y += 128) { let px = 0; while (px < 512) { const w = 10 + r() * 22 | 0, h = 90 + r() * 38 | 0; x.fillStyle = cols[r() * cols.length | 0]; x.fillRect(px, y + 128 - h, w - 1, h); x.fillStyle = 'rgba(255,215,120,.6)'; x.fillRect(px + 2, y + 128 - h + 12, w - 5, 2); x.fillRect(px + 2, y + 128 - 18, w - 5, 2); px += w; } x.fillStyle = 'rgba(0,0,0,.35)'; x.fillRect(0, y, 512, 128 - 128 + 6); }
+    return c; },
+  files: () => { const c = cnv(256), x = c.getContext('2d'), r = rng(5); for (let y = 0; y < 256; y += 64) for (let px = 0; px < 256; px += 21) { x.fillStyle = ['#c9b37e', '#b8a06a', '#d6c491', '#8c9c6f'][r() * 4 | 0]; x.fillRect(px, y + 4, 20, 60); x.fillStyle = '#fff'; x.fillRect(px + 4, y + 14, 12, 18); x.fillStyle = '#444'; x.fillRect(px + 6, y + 18, 8, 1); x.fillRect(px + 6, y + 22, 8, 1); x.beginPath(); x.arc(px + 10, y + 48, 3, 0, 7); x.fill(); } return c; },
+  sky: () => { const c = cnv(256), x = c.getContext('2d'); const g = x.createLinearGradient(0, 0, 0, 256); g.addColorStop(0, '#8fbbe8'); g.addColorStop(.6, '#cfe3f3'); g.addColorStop(.61, '#9aa7a0'); g.addColorStop(1, '#6f7a70'); x.fillStyle = g; x.fillRect(0, 0, 256, 256);
+    const r = rng(8); x.fillStyle = '#8a8f8c'; for (let i = 0; i < 12; i++) { const w = 15 + r() * 30, h = 20 + r() * 70; x.fillRect(i * 22, 157 - h, w, h); } x.fillStyle = 'rgba(255,255,255,.7)'; for (let i = 0; i < 6; i++) { x.beginPath(); x.ellipse(r() * 256, 30 + r() * 60, 30, 8, 0, 0, 7); x.fill(); } return c; },
+  euflag: () => { const c = cnv(512, 512), x = c.getContext('2d'); x.fillStyle = '#003399'; x.fillRect(0, 0, 512, 512); x.fillStyle = '#ffcc00'; for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; star(x, 256 + Math.cos(a) * 150, 256 + Math.sin(a) * 150, 26); } return c; },
+  atflag: () => { const c = cnv(256), x = c.getContext('2d'); x.fillStyle = '#c8102e'; x.fillRect(0, 0, 256, 256); x.fillStyle = '#fff'; x.fillRect(0, 85, 256, 86); return c; },
+  screen: () => { const c = cnv(256), x = c.getContext('2d'); const g = x.createLinearGradient(0, 0, 256, 256); g.addColorStop(0, '#0b2a6b'); g.addColorStop(1, '#14408f'); x.fillStyle = g; x.fillRect(0, 0, 256, 256); return c; },
+};
+function star(x, cx, cy, r) { x.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * .4 : r; x.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); } x.closePath(); x.fill(); }
+// Text-Texturen (Plakate, Schilder, Tafeln)
+function textTex(key, w, h, draw) { if (TEX[key]) return TEX[key]; const c = cnv(w, h), x = c.getContext('2d'); draw(x, w, h); return (TEX[key] = glTex(c, false)); }
+function wrap(x, text, X, Y, maxW, lh) { const words = text.split(' '); let line = ''; for (const w of words) { const t = line ? line + ' ' + w : w; if (x.measureText(t).width > maxW && line) { x.fillText(line, X, Y); Y += lh; line = w; } else line = t; } if (line) x.fillText(line, X, Y); return Y + lh; }
+function paperBg(x, w, h, col = '#efe6cf') { x.fillStyle = col; x.fillRect(0, 0, w, h); const r = rng(w + h); for (let i = 0; i < 1500; i++) { x.fillStyle = `rgba(120,90,40,${r() * .05})`; x.fillRect(r() * w, r() * h, 2, 2); } }
+
+// ---------- Geometrie-Builder (verschmilzt viele Teile zu einem Mesh) ----------
+class Builder {
+  constructor() { this.v = []; this.i = []; this.n = 0; }
+  _quad(p, nrm, uv, col) { const b = this.n; for (let k = 0; k < 4; k++) { this.v.push(p[k][0], p[k][1], p[k][2], nrm[0], nrm[1], nrm[2], uv[k][0], uv[k][1], col[0], col[1], col[2]); } this.i.push(b, b + 1, b + 2, b, b + 2, b + 3); this.n += 4; }
+  _xf(o) { const cy = Math.cos(o.ry || 0), sy = Math.sin(o.ry || 0), cx = Math.cos(o.rx || 0), sx = Math.sin(o.rx || 0), cz = Math.cos(o.rz || 0), sz = Math.sin(o.rz || 0); const X = o.x || 0, Y = o.y || 0, Z = o.z || 0;
+    const rot = (p) => { let [a, b, c] = p; let t; t = a * cz - b * sz; b = a * sz + b * cz; a = t; t = b * cx - c * sx; c = b * sx + c * cx; b = t; t = a * cy + c * sy; c = -a * sy + c * cy; a = t; return [a, b, c]; };
+    return { P: p => { const r = rot(p); return [r[0] + X, r[1] + Y, r[2] + Z]; }, N: rot }; }
+  // Quader, Ursprung unten mittig
+  box(w, h, d, o = {}) { const t = this._xf(o), col = o.c || [1, 1, 1], ts = o.ts || 1, unit = o.unit; const x0 = -w / 2, x1 = w / 2, y0 = 0, y1 = h, z0 = -d / 2, z1 = d / 2;
+    const F = [
+      [[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1], [0, 0, 1], w, h],
+      [[x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0], [0, 0, -1], w, h],
+      [[x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [1, 0, 0], d, h],
+      [[x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0], [-1, 0, 0], d, h],
+      [[x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [x0, y1, z0], [0, 1, 0], w, d],
+      [[x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1], [0, -1, 0], w, d]];
+    const skip = o.skip || '';
+    F.forEach((f, idx) => { if (skip.includes('fbrlud'[idx])) return; const su = unit ? 1 : f[5] / ts, sv = unit ? 1 : f[6] / ts; this._quad([t.P(f[0]), t.P(f[1]), t.P(f[2]), t.P(f[3])], t.N(f[4]), [[0, sv], [su, sv], [su, 0], [0, 0]], col); });
+    return this; }
+  // Fläche, zeigt nach +z, Ursprung Mitte
+  plane(w, h, o = {}) { const t = this._xf(o), col = o.c || [1, 1, 1]; const su = o.unit === false ? w / (o.ts || 1) : 1, sv = o.unit === false ? h / (o.ts || 1) : 1;
+    this._quad([t.P([-w / 2, -h / 2, 0]), t.P([w / 2, -h / 2, 0]), t.P([w / 2, h / 2, 0]), t.P([-w / 2, h / 2, 0])], t.N([0, 0, 1]), [[0, sv], [su, sv], [su, 0], [0, 0]], col); return this; }
+  cyl(r, h, o = {}) { const t = this._xf(o), seg = o.seg || 16, col = o.c || [1, 1, 1], r2 = o.r2 !== undefined ? o.r2 : r, ts = o.ts || 1;
+    for (let k = 0; k < seg; k++) { const a0 = k / seg * Math.PI * 2, a1 = (k + 1) / seg * Math.PI * 2; const c0 = Math.cos(a0), s0 = Math.sin(a0), c1 = Math.cos(a1), s1 = Math.sin(a1); const nm = [(c0 + c1) / 2, (r - r2) / h, (s0 + s1) / 2];
+      const u0 = k / seg * 2 * Math.PI * r / ts, u1 = (k + 1) / seg * 2 * Math.PI * r / ts;
+      this._quad([t.P([c0 * r, 0, s0 * r]), t.P([c1 * r, 0, s1 * r]), t.P([c1 * r2, h, s1 * r2]), t.P([c0 * r2, h, s0 * r2])].reverse(), t.N(nm), [[u0, 0], [u1, 0], [u1, h / ts], [u0, h / ts]], col);
+      if (!o.open) { const b = this.n; const ctop = t.P([0, h, 0]), nt = t.N([0, 1, 0]); [ctop, t.P([c1 * r2, h, s1 * r2]), t.P([c0 * r2, h, s0 * r2])].forEach((p, q) => this.v.push(...p, ...nt, .5 + (q ? (q == 1 ? c1 : c0) * .5 : 0), .5 + (q ? (q == 1 ? s1 : s0) * .5 : 0), ...col)); this.i.push(b, b + 1, b + 2); this.n += 3;
+        const b2 = this.n; const cb = t.P([0, 0, 0]), nb = t.N([0, -1, 0]); [cb, t.P([c0 * r, 0, s0 * r]), t.P([c1 * r, 0, s1 * r])].forEach(p => this.v.push(...p, ...nb, .5, .5, ...col)); this.i.push(b2, b2 + 1, b2 + 2); this.n += 3; } }
+    return this; }
+  sphere(r, o = {}) { const t = this._xf(o), seg = o.seg || 14, col = o.c || [1, 1, 1], sy = o.sy || 1; const b = this.n;
+    for (let j = 0; j <= seg; j++) for (let k = 0; k <= seg; k++) { const th = j / seg * Math.PI, ph = k / seg * Math.PI * 2; const n = [Math.sin(th) * Math.cos(ph), Math.cos(th), Math.sin(th) * Math.sin(ph)]; this.v.push(...t.P([n[0] * r, n[1] * r * sy, n[2] * r]), ...t.N(n), k / seg * 2, j / seg, ...col); }
+    for (let j = 0; j < seg; j++) for (let k = 0; k < seg; k++) { const a = b + j * (seg + 1) + k, c = a + seg + 1; this.i.push(a, a + 1, c, a + 1, c + 1, c); }
+    this.n += (seg + 1) * (seg + 1); return this; }
+  build() { if (!this.n) return null; const vb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(this.v), gl.STATIC_DRAW);
+    const ext = gl.getExtension('OES_element_index_uint'); const big = this.n > 65535; const ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, big ? new Uint32Array(this.i) : new Uint16Array(this.i), gl.STATIC_DRAW);
+    return { vb, ib, count: this.i.length, type: big ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT }; }
+}
+
+// ---------- Szene ----------
+const Scene = {
+  parts: new Map(), meshes: [], solids: [], inter: [], lights: [], amb: [.25, .25, .27], dyn: [],
+  reset() { this.meshes.forEach(m => { gl.deleteBuffer(m.g.vb); gl.deleteBuffer(m.g.ib); }); this.parts = new Map(); this.meshes = []; this.solids = []; this.inter = []; this.lights = []; this.dyn = []; },
+  // Builder für Textur (+optional Interaktions-ID für Hervorhebung)
+  p(texName, id, opts = {}) { const key = texName + '|' + (id || '') + '|' + (opts.e || 0); if (!this.parts.has(key)) this.parts.set(key, { b: new Builder(), tex: texName, id, e: opts.e || 0 }); return this.parts.get(key).b; },
+  finalize() { for (const [, pt] of this.parts) { const g = pt.b.build(); if (g) this.meshes.push({ g, t: typeof pt.tex === 'string' && TEXGEN[pt.tex] ? tex(pt.tex) : TEX[pt.tex], id: pt.id, e: pt.e, tint: [1, 1, 1] }); } this.parts.clear(); },
+  // Dynamisches Objekt (eigene Matrix/Farbe)
+  dynamic(b, texName, o) { const g = b.build(); const d = Object.assign({ g, t: TEXGEN[texName] ? tex(texName) : TEX[texName], m: M4.ident(), tint: [1, 1, 1], e: 0 }, o); this.dyn.push(d); return d; },
+  solid(x0, z0, x1, z1) { this.solids.push([Math.min(x0, x1), Math.min(z0, z1), Math.max(x0, x1), Math.max(z0, z1)]); },
+  solidBox(x, z, w, d, ry = 0) { const r = Math.abs(Math.sin(ry)) > .7; const hw = (r ? d : w) / 2, hd = (r ? w : d) / 2; this.solid(x - hw, z - hd, x + hw, z + hd); },
+  interact(id, min, max, label, action) { this.inter.push({ id, min, max, label, action }); },
+  light(x, y, z, col, range) { this.lights.push({ p: [x, y, z], c: col, r: range }); },
+};
+
+// ---------- Kamera / Spieler ----------
+const Player = { x: 0, y: 1.65, z: 3, yaw: 0, pitch: 0, vx: 0, vz: 0, bounds: [-4.6, -3.6, 4.6, 3.6] };
+const keys = {};
+let hoverId = null, hoverObj = null, modalOpen = false, fade = 1, fadeTarget = 1, roomH = 3.4;
+const fwd = () => [Math.sin(Player.yaw) * Math.cos(Player.pitch), Math.sin(Player.pitch), -Math.cos(Player.yaw) * Math.cos(Player.pitch)];
+function collide(nx, nz) { const r = .3, b = Player.bounds; nx = Math.max(b[0] + r, Math.min(b[2] - r, nx)); nz = Math.max(b[1] + r, Math.min(b[3] - r, nz));
+  for (const s of Scene.solids) { if (nx > s[0] - r && nx < s[2] + r && nz > s[1] - r && nz < s[3] + r) return null; } return [nx, nz]; }
+function movePlayer(dt) {
+  let mx = 0, mz = 0; if (keys.KeyW || keys.ArrowUp) mz += 1; if (keys.KeyS || keys.ArrowDown) mz -= 1; if (keys.KeyA) mx -= 1; if (keys.KeyD) mx += 1;
+  if (keys.ArrowLeft) Player.yaw -= dt * 1.8; if (keys.ArrowRight) Player.yaw += dt * 1.8;
+  mx += Joy.x; mz += -Joy.y; const len = Math.hypot(mx, mz); if (len > 1) { mx /= len; mz /= len; }
+  const sp = 2.6 * (keys.ShiftLeft ? 1.6 : 1); const s = Math.sin(Player.yaw), c = Math.cos(Player.yaw);
+  const dx = (mx * c + mz * s) * sp * dt, dz = (mx * s - mz * c) * sp * dt;
+  let r = collide(Player.x + dx, Player.z); if (r) { Player.x = r[0]; } r = collide(Player.x, Player.z + dz); if (r) { Player.z = r[1]; }
+  Player.bob = (Player.bob || 0) + Math.hypot(dx, dz) * 6;
+}
+// Strahl gegen AABB
+function rayHit(o, d, min, max) { let t0 = 0, t1 = 1e9; for (let i = 0; i < 3; i++) { const inv = 1 / (d[i] || 1e-9); let a = (min[i] - o[i]) * inv, b = (max[i] - o[i]) * inv; if (a > b) [a, b] = [b, a]; t0 = Math.max(t0, a); t1 = Math.min(t1, b); if (t1 < t0) return -1; } return t0; }
+function pick(dir) { const o = [Player.x, Player.y, Player.z]; let best = null, bd = 3.2; for (const it of Scene.inter) { const t = rayHit(o, dir, it.min, it.max); if (t >= 0 && t < bd) { bd = t; best = it; } } return best; }
+function screenRay(sx, sy) { const r = canvas.getBoundingClientRect(); const nx = ((sx - r.left) / r.width) * 2 - 1, ny = 1 - ((sy - r.top) / r.height) * 2; const asp = r.width / r.height, t = Math.tan(FOV / 2);
+  const f = fwd(); const right = [Math.cos(Player.yaw), 0, Math.sin(Player.yaw)]; const up = [right[1] * f[2] - right[2] * f[1], right[2] * f[0] - right[0] * f[2], right[0] * f[1] - right[1] * f[0]];
+  const d = [0, 1, 2].map(i => f[i] + right[i] * nx * t * asp + up[i] * ny * t); const l = Math.hypot(...d); return d.map(v => v / l); }
+
+// ---------- Eingabe ----------
+const FOV = 70 * Math.PI / 180;
+const Joy = { x: 0, y: 0, id: null, cx: 0, cy: 0 };
+let drag = null;
+addEventListener('keydown', e => { if (modalOpen) { if (e.code === 'Escape') UI.closeModal(); return; } keys[e.code] = true; if (e.code === 'KeyE' || e.code === 'Space') { if (hoverObj) hoverObj.action(); e.preventDefault(); } if (e.code === 'Escape' && document.pointerLockElement) document.exitPointerLock(); });
+addEventListener('keyup', e => { keys[e.code] = false; });
+addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
+canvas.addEventListener('mousedown', e => { if (modalOpen) return; drag = { x: e.clientX, y: e.clientY, moved: 0 }; });
+addEventListener('mousemove', e => { if (document.pointerLockElement === canvas) { Player.yaw += e.movementX * .0025; Player.pitch = Math.max(-1.3, Math.min(1.3, Player.pitch - e.movementY * .0025)); return; }
+  if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.moved += Math.abs(dx) + Math.abs(dy); drag.x = e.clientX; drag.y = e.clientY; Player.yaw += dx * .004; Player.pitch = Math.max(-1.3, Math.min(1.3, Player.pitch - dy * .004)); });
+addEventListener('mouseup', e => { if (drag && drag.moved < 6 && !modalOpen) { const it = pick(screenRay(e.clientX, e.clientY)); if (it) it.action(); } drag = null; });
+canvas.addEventListener('dblclick', () => { if (!modalOpen && canvas.requestPointerLock) canvas.requestPointerLock(); });
+// Touch: linke Hälfte = Joystick, rechte Hälfte = Umsehen, Tippen = Interagieren
+const touches = {};
+canvas.addEventListener('touchstart', e => { e.preventDefault(); if (modalOpen) return; for (const t of e.changedTouches) { if (t.clientX < innerWidth * .4 && Joy.id === null) { Joy.id = t.identifier; Joy.cx = t.clientX; Joy.cy = t.clientY; showJoy(t.clientX, t.clientY); } else touches[t.identifier] = { x: t.clientX, y: t.clientY, sx: t.clientX, sy: t.clientY, t: performance.now() }; } }, { passive: false });
+canvas.addEventListener('touchmove', e => { e.preventDefault(); for (const t of e.changedTouches) { if (t.identifier === Joy.id) { let dx = (t.clientX - Joy.cx) / 50, dy = (t.clientY - Joy.cy) / 50; const l = Math.hypot(dx, dy); if (l > 1) { dx /= l; dy /= l; } Joy.x = dx; Joy.y = dy; moveKnob(dx, dy); } else if (touches[t.identifier]) { const p = touches[t.identifier]; Player.yaw += (t.clientX - p.x) * .006; Player.pitch = Math.max(-1.3, Math.min(1.3, Player.pitch - (t.clientY - p.y) * .006)); p.x = t.clientX; p.y = t.clientY; } } }, { passive: false });
+canvas.addEventListener('touchend', e => { for (const t of e.changedTouches) { if (t.identifier === Joy.id) { Joy.id = null; Joy.x = Joy.y = 0; hideJoy(); } else if (touches[t.identifier]) { const p = touches[t.identifier]; if (Math.hypot(t.clientX - p.sx, t.clientY - p.sy) < 10 && performance.now() - p.t < 400 && !modalOpen) { const it = pick(screenRay(t.clientX, t.clientY)); if (it) it.action(); } delete touches[t.identifier]; } } });
+const joyEl = document.getElementById('joy'), knob = document.getElementById('knob');
+function showJoy(x, y) { joyEl.style.display = 'block'; joyEl.style.left = (x - 55) + 'px'; joyEl.style.top = (y - 55) + 'px'; moveKnob(0, 0); }
+function moveKnob(dx, dy) { knob.style.transform = `translate(${dx * 40}px,${dy * 40}px)`; }
+function hideJoy() { joyEl.style.display = 'none'; }
+
+// ---------- Renderloop ----------
+let last = performance.now(), time = 0, onFrame = null;
+function resize() { const dpr = Math.min(devicePixelRatio || 1, 2); canvas.width = innerWidth * dpr | 0; canvas.height = innerHeight * dpr | 0; gl.viewport(0, 0, canvas.width, canvas.height); }
+addEventListener('resize', resize); resize();
+function bindMesh(g) { gl.bindBuffer(gl.ARRAY_BUFFER, g.vb); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, g.ib); const S = 44;
+  gl.enableVertexAttribArray(A.P); gl.vertexAttribPointer(A.P, 3, gl.FLOAT, false, S, 0);
+  gl.enableVertexAttribArray(A.N); gl.vertexAttribPointer(A.N, 3, gl.FLOAT, false, S, 12);
+  gl.enableVertexAttribArray(A.U); gl.vertexAttribPointer(A.U, 2, gl.FLOAT, false, S, 24);
+  gl.enableVertexAttribArray(A.C); gl.vertexAttribPointer(A.C, 3, gl.FLOAT, false, S, 32); }
+function frame(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now; time += dt;
+  if (!modalOpen) movePlayer(dt);
+  fade += (fadeTarget - fade) * Math.min(1, dt * 5);
+  const f = fwd(); const it = modalOpen ? null : pick(f); hoverObj = it; hoverId = it ? it.id : null; if (typeof UI !== 'undefined') UI.setHover(it);
+  if (onFrame) onFrame(dt, time);
+  gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  const bob = Math.sin(Player.bob || 0) * .025; const eye = [Player.x, Player.y + bob, Player.z];
+  const V = M4.lookAt(eye, [eye[0] + f[0], eye[1] + f[1], eye[2] + f[2]], [0, 1, 0]);
+  const P = M4.persp(FOV, canvas.width / canvas.height, .05, 60);
+  gl.uniformMatrix4fv(U.uVP, false, M4.mul(P, V)); gl.uniform3fv(U.uCam, eye); gl.uniform3fv(U.uAmb, Scene.amb); gl.uniform1f(U.uTime, time); gl.uniform1f(U.uFade, fade); gl.uniform1f(U.uRoomH, roomH);
+  const lp = [], lc = [], lr = []; for (let i = 0; i < 6; i++) { const l = Scene.lights[i] || { p: [0, -99, 0], c: [0, 0, 0], r: 1 }; lp.push(...l.p); lc.push(...l.c); lr.push(l.r); }
+  gl.uniform3fv(U.LP, lp); gl.uniform3fv(U.LC, lc); gl.uniform1fv(U.LR, lr); gl.uniform1i(U.uT, 0); gl.activeTexture(gl.TEXTURE0);
+  const I = M4.ident();
+  for (const m of Scene.meshes) { bindMesh(m.g); gl.bindTexture(gl.TEXTURE_2D, m.t); gl.uniformMatrix4fv(U.uM, false, I); gl.uniform3fv(U.uTint, m.tint); gl.uniform1f(U.uE, m.e); gl.uniform1f(U.uHL, m.id && m.id === hoverId ? 1 : 0); gl.drawElements(gl.TRIANGLES, m.g.count, m.g.type, 0); }
+  for (const m of Scene.dyn) { if (m.hidden) continue; bindMesh(m.g); gl.bindTexture(gl.TEXTURE_2D, m.t); gl.uniformMatrix4fv(U.uM, false, m.m); gl.uniform3fv(U.uTint, m.tint); gl.uniform1f(U.uE, m.e); gl.uniform1f(U.uHL, m.id && m.id === hoverId ? 1 : 0); gl.drawElements(gl.TRIANGLES, m.g.count, m.g.type, 0); }
+  requestAnimationFrame(frame);
+}
+
+// ===== Inhalte: Rätsel, Aufgaben, Lernteil =====
+'use strict';
+// Bevölkerungsanteile für Abstimmungen im Rat, gültig ab 1.1.2026 (Rat der EU, Dok. 14513/25)
+const POP = { DE: 18.47, FR: 15.18, IT: 13.19, ES: 10.86, PL: 8.29, RO: 4.21, NL: 4.02, BE: 2.63, CZ: 2.42, PT: 2.38, SE: 2.34, GR: 2.30, HU: 2.11, AT: 2.03, BG: 1.42, DK: 1.32, FI: 1.24, SK: 1.21, IE: 1.20, HR: .86, LT: .64, SI: .47, LV: .41, EE: .30, CY: .22, LU: .15, MT: .13 };
+const NAMES = { DE: 'Deutschland', FR: 'Frankreich', IT: 'Italien', ES: 'Spanien', PL: 'Polen', RO: 'Rumänien', NL: 'Niederlande', BE: 'Belgien', CZ: 'Tschechien', PT: 'Portugal', SE: 'Schweden', GR: 'Griechenland', HU: 'Ungarn', AT: 'Österreich', BG: 'Bulgarien', DK: 'Dänemark', FI: 'Finnland', SK: 'Slowakei', IE: 'Irland', HR: 'Kroatien', LT: 'Litauen', SI: 'Slowenien', LV: 'Lettland', EE: 'Estland', CY: 'Zypern', LU: 'Luxemburg', MT: 'Malta' };
+const ALL = Object.keys(POP);
+const without = (...k) => ALL.filter(c => !k.includes(c));
+
+const ROOMINFO = [
+  { name: 'Archiv · Wien 1945–1995', goal: 'Rekonstruiere Österreichs Weg zum EU-Beitritt.', puzzles: ['r1_zeit', 'r1_brief', 'r1_volk', 'r1_text'], door: 'door1' },
+  { name: 'Brüssel · Die Institutionen', goal: 'Finde heraus, wie die EU Entscheidungen trifft.', puzzles: ['r2_inst', 'r2_gesetz', 'r2_qmv', 'r2_text'], door: 'door2' },
+  { name: 'Café Europa · Wien 2026', goal: 'Prüfe, was die EU im Alltag bedeutet – und was nur Mythos ist.', puzzles: ['r3_frei', 'r3_faelle', 'r3_mythos', 'r3_text'], door: 'exit' },
+];
+
+const PUZ = {
+  // ================= RAUM 1 =================
+  r1_zeit: {
+    room: 0, title: 'Die durcheinandergeratene Zeitleiste', where: 'Zeitleiste an der linken Wand', afb: 'AFB I–II',
+    intro: 'Archivarin Hofer hat die Karten der Ausstellung „Vom Schuman-Plan zum EU-Beitritt Österreichs“ fallen lassen. Bring sie mit Hilfe deines Schulbuchs wieder in die richtige Reihenfolge.',
+    stages: [
+      { type: 'order', prompt: 'Ordne die Ereignisse chronologisch – das früheste oben. (Die Jahreszahlen fehlen auf den Karten.)',
+        items: [
+          'Der französische Außenminister schlägt vor, die französische und deutsche Kohle- und Stahlproduktion einer gemeinsamen Hohen Behörde zu unterstellen.',
+          'Sechs Staaten gründen mit dem Pariser Vertrag die Europäische Gemeinschaft für Kohle und Stahl (Montanunion).',
+          'Die Römischen Verträge begründen die Europäische Wirtschaftsgemeinschaft und Euratom.',
+          'Staaten, die nicht der EWG angehören – darunter Österreich –, gründen eine Freihandelsassoziation.',
+          'Die drei Gemeinschaften werden zur Europäischen Gemeinschaft (EG) zusammengeschlossen.',
+          'Eine Vertragsreform tritt in Kraft: Im (Minister-)Rat werden Mehrheitsentscheidungen möglich.',
+          'Österreich stellt den Antrag auf Mitgliedschaft.',
+          'Ein Vertrag tritt in Kraft, mit dem die Europäische Union entsteht; zugleich ist der Binnenmarkt verwirklicht.',
+          'Österreich wird gemeinsam mit Schweden und Finnland Mitglied der EU.'],
+        hints: ['Arbeite mit dem Schulbuch: Suche die Abschnitte zum Beginn des Einigungsprozesses, „Von der EGKS zur EG“, zu EFTA und EWR sowie die Zeitleiste der Erweiterungsschritte.', 'Denk an die Logik: Erst kommt der Vorschlag, dann die Gründung; die drei Gemeinschaften müssen bestehen, bevor sie fusionieren; die EU entsteht vor Österreichs Beitritt.'],
+        explain: '<b>1950</b> Schuman-Plan · <b>1951</b> EGKS · <b>1957</b> Römische Verträge · <b>1960</b> EFTA · <b>1967</b> Fusion zur EG · <b>1987</b> Einheitliche Europäische Akte · <b>1989</b> Antrag Österreichs · <b>1993</b> Vertrag von Maastricht und Binnenmarkt · <b>1995</b> Beitritt.' },
+      { type: 'mc', prompt: 'Deute die Zeitleiste.',
+        qs: [
+          { q: 'Welche Motive standen hinter der Gründung der EGKS?', opts: [
+            { t: 'Durch wirtschaftliche Verflechtung sollte ein Krieg zwischen Frankreich und Deutschland materiell unmöglich werden; dazu kamen die Sorge vor einer Machtausweitung der Sowjetunion und der Bedarf an neuen Ideen für den wirtschaftlichen Aufschwung.', ok: 1 },
+            { t: 'Deutschland sollte dauerhaft von der Kohle- und Stahlproduktion ausgeschlossen werden.', fb: 'Im Gegenteil: Die Bundesrepublik war gleichberechtigtes Gründungsmitglied. Lies die Aussagen von Schuman und Adenauer.' },
+            { t: 'Man wollte eine gemeinsame Währung für Kohle und Stahl einführen.', fb: 'Es ging um einen gemeinsamen Markt für kriegswichtige Güter, nicht um eine Währung.' },
+            { t: 'Die EGKS sollte vor allem den Handel mit den USA ersetzen.', fb: 'Davon ist im Schulbuch nicht die Rede. Prüfe die Motive von Schuman und Adenauer.' }] },
+          { q: 'Worin unterschied sich die EFTA von der EWG?', opts: [
+            { t: 'Die EFTA fördert den Freihandel, ist aber keine Zollunion und verfolgt keine politischen Zwecke; die EWG strebte einen gemeinsamen Markt mit Zollunion und gemeinsamen Politiken an.', ok: 1 },
+            { t: 'Die EFTA hatte eine gemeinsame Währung, die EWG nicht.', fb: 'Eine gemeinsame Währung gibt es erst mit dem Euro (2002) – und nur in der EU.' },
+            { t: 'Die EFTA war ein Militärbündnis.', fb: 'Die EFTA ist eine Freihandelsassoziation.' },
+            { t: 'Es gab keinen Unterschied; die EFTA war nur der englische Name der EWG.', fb: 'Es handelt sich um zwei verschiedene Organisationen mit unterschiedlichen Zielen.' }] },
+          { q: 'Warum gerieten Nicht-Mitglieder wie Österreich ab den späten 1980er-Jahren zunehmend unter Druck?', opts: [
+            { t: 'Der große Wirtschaftsraum der EG mit gemeinsamem Außenzoll drohte sie wirtschaftlich an den Rand zu drängen – umso mehr mit der Verwirklichung des Binnenmarktes.', ok: 1 },
+            { t: 'Die EG verlangte von allen europäischen Staaten den Beitritt.', fb: 'Einen solchen Zwang gab es nicht. Es ging um wirtschaftliche Nachteile für Nicht-Mitglieder.' },
+            { t: 'Die EFTA wurde 1987 aufgelöst.', fb: 'Die EFTA besteht bis heute.' },
+            { t: 'Der Euro machte den Schilling wertlos.', fb: 'Den Euro gab es damals noch nicht.' }] }],
+        hints: ['Die Motive findest du in den Aussagen von Robert Schuman und Konrad Adenauer und im Text danach.', 'Achte auf die Begriffe „Zollunion“, „gemeinsamer Außenzoll“ und „Binnenmarkt“.'],
+        explain: 'Aus der wirtschaftlichen Zusammenarbeit der Sechs wurde schrittweise eine politische Union. Für Staaten außerhalb wurde es immer teurer, nicht dabei zu sein.' }],
+    learn: 'Mit dem <b>Schuman-Plan</b> (1950) und der <b>EGKS</b> (1951) begann die europäische Einigung als Friedensprojekt durch wirtschaftliche Verflechtung. Es folgten <b>EWG und Euratom</b> (1957), die Fusion zur <b>EG</b> (1967), die <b>Einheitliche Europäische Akte</b> (1987) und der Vertrag von <b>Maastricht</b> (1993). Österreich war Mitglied der <b>EFTA</b> – einer Freihandelszone ohne Zollunion und ohne politische Ziele –, stellte 1989 den Beitrittsantrag und trat 1995 bei.'
+  },
+  r1_brief: {
+    room: 0, title: 'Der „Brief nach Brüssel“', where: 'Schreibtisch in der Mitte', afb: 'AFB II–III',
+    intro: 'Auf dem Schreibtisch liegt die Abschrift eines berühmten Schreibens. Werte die Quelle aus und verbinde sie mit deinem Wissen aus dem Schulbuch.',
+    stages: [
+      { type: 'mc',
+        source: `<div class="src"><div class="srch">Sinngemäße, gekürzte Wiedergabe des Beitrittsantrags (kein Originalwortlaut)</div>
+<p><i>Wien, 14. Juli 1989</i></p><p>Herr Präsident!</p>
+<p>Im Namen der Republik Österreich beantrage ich gemäß Artikel 237 des Vertrags zur Gründung der Europäischen Wirtschaftsgemeinschaft die Mitgliedschaft Österreichs in dieser Gemeinschaft.</p>
+<p>Österreich geht bei diesem Antrag davon aus, dass es seinen international anerkannten Status der immerwährenden Neutralität, der auf dem Bundesverfassungsgesetz vom 26. Oktober 1955 beruht, beibehalten wird. Als Mitglied wird es die Verpflichtungen aus dem Vertrag erfüllen und seine Neutralitätspolitik als eigenständigen Beitrag zu Frieden und Sicherheit in Europa fortsetzen.</p>
+<p>Gleichlautende Anträge richtet Österreich an die Europäische Gemeinschaft für Kohle und Stahl und an Euratom.</p>
+<p>Alois Mock, Bundesminister für auswärtige Angelegenheiten<br>An Seine Exzellenz Herrn Roland Dumas, Präsident des Rates der Europäischen Gemeinschaften, Brüssel</p>
+<div class="srcf">Übergeben am 17. Juli 1989 in Brüssel.</div></div>`,
+        prompt: 'Beantworte die Fragen zur Quelle.',
+        qs: [
+          { q: 'Um welche Quellengattung handelt es sich, und wer schreibt an wen?', opts: [
+            { t: 'Ein offizielles diplomatisches Schreiben: Der österreichische Außenminister wendet sich an den Präsidenten des (Minister-)Rates der Europäischen Gemeinschaften.', ok: 1 },
+            { t: 'Ein privater Brief von Alois Mock an einen befreundeten Politiker.', fb: 'Achte auf Briefkopf, Anrede und Funktion des Adressaten („Präsident des Rates“).' },
+            { t: 'Ein Zeitungskommentar über Österreichs Europapolitik.', fb: 'Der Text ist an einen bestimmten Adressaten gerichtet und stellt einen förmlichen Antrag.' },
+            { t: 'Ein Beschluss des österreichischen Nationalrats.', fb: 'Unterzeichner ist ein Regierungsmitglied, kein Parlament.' }] },
+          { q: 'Der Antrag richtet sich an drei Gemeinschaften. Wie erklärt sich das?', opts: [
+            { t: 'EGKS, EWG und Euratom bestanden als eigene Gemeinschaften weiter; seit 1967 waren sie unter dem Dach der EG zusammengeschlossen.', ok: 1 },
+            { t: 'Österreich wollte nur einer der drei beitreten und testete, welche zustimmt.', fb: 'Es handelt sich um „gleichlautende“ Anträge – Österreich wollte allen beitreten.' },
+            { t: 'Die EU bestand 1989 aus drei Säulen, an die man sich getrennt wenden musste.', fb: 'Die EU und ihre drei Säulen entstanden erst 1993 mit dem Vertrag von Maastricht.' },
+            { t: 'Das Schreiben ging an die drei damaligen EFTA-Staaten.', fb: 'Die Adressaten sind EG-Gemeinschaften, nicht die EFTA.' }] },
+          { q: 'Welchen Vorbehalt formuliert Österreich, und welche Absicht steckt wahrscheinlich dahinter?', opts: [
+            { t: 'Österreich will seine immerwährende Neutralität beibehalten – damit sollen Bedenken im eigenen Land und bei den Mitgliedstaaten zerstreut werden, Mitgliedschaft und Neutralität seien unvereinbar.', ok: 1 },
+            { t: 'Österreich kündigt an, die Neutralität nach dem Beitritt aufzugeben.', fb: 'Das Gegenteil steht im Text.' },
+            { t: 'Österreich will keine Verpflichtungen aus dem EWG-Vertrag übernehmen.', fb: 'Der Text sagt ausdrücklich, Österreich werde die Verpflichtungen erfüllen.' },
+            { t: 'Österreich fordert, dass die EG selbst neutral wird.', fb: 'Der Text beschreibt Österreichs Status und stellt keine Forderung an die EG.' }] },
+          { q: 'Warum stellte Österreich den Antrag gerade 1989?', opts: [
+            { t: 'Die EG war dabei, den Binnenmarkt zu verwirklichen; Nicht-Mitgliedern drohte, wirtschaftlich an den Rand gedrängt zu werden.', ok: 1 },
+            { t: 'Die EU war gerade gegründet worden und suchte neue Mitglieder.', fb: 'Die EU entstand erst 1993 mit dem Vertrag von Maastricht – 1989 gab es die EG.' },
+            { t: 'Die EG hatte gerade den Euro als Bargeld eingeführt.', fb: 'Euro-Bargeld gibt es erst seit 1. Jänner 2002.' },
+            { t: 'Österreich war aus der EFTA ausgeschlossen worden.', fb: 'Davon ist nirgends die Rede.' }] },
+          { q: 'Welche Aussage über die Aussagekraft der Quelle ist am besten begründet?', opts: [
+            { t: 'Sie zeigt die offizielle Linie der Regierung; über die innenpolitische Debatte und Kritik am Beitritt sagt sie wenig – dafür braucht man weitere Quellen.', ok: 1 },
+            { t: 'Sie beweist, dass alle Österreicherinnen und Österreicher 1989 für den Beitritt waren.', fb: 'Ein Regierungsschreiben sagt nichts über die Meinung der ganzen Bevölkerung.' },
+            { t: 'Da sie amtlich ist, ist sie objektiv und braucht keine Quellenkritik.', fb: 'Auch amtliche Quellen verfolgen Absichten und müssen kritisch gelesen werden.' },
+            { t: 'Sie ist wertlos, weil sie nur gekürzt vorliegt.', fb: 'Gekürzte Quellen sind auswertbar – man muss die Kürzung nur mitbedenken.' }] }],
+        hints: ['Arbeite wie bei jeder Quellenanalyse: Verfasser – Adressat – Zeit – Inhalt – Absicht – Aussagekraft. Den Kontext findest du im Schulbuch bei der Entwicklung von der EGKS zur EG.', 'Wann wurden EGKS, EWG und Euratom zusammengeschlossen, wann entstand die EU, wann der Binnenmarkt? Achte im Brief auf die Formulierung „geht davon aus“ – Österreich stellt eine Bedingung.'],
+        explain: 'Den Antrag stellte die Regierung 1989 – mit dem Neutralitätsvorbehalt. Die Verhandlungen wurden 1994 abgeschlossen.' }],
+    learn: 'Im Juli 1989 überreichte Außenminister <b>Alois Mock</b> den <b>Beitrittsantrag</b> („Brief nach Brüssel“) – gerichtet an die drei Gemeinschaften EGKS, EWG und Euratom und mit dem Vorbehalt, die <b>immerwährende Neutralität</b> beizubehalten. Hintergrund war der entstehende <b>Binnenmarkt</b>. Bei der <b>Quellenkritik</b> fragt man nach Verfasser, Adressat, Absicht und Aussagekraft.'
+  },
+  r1_volk: {
+    room: 0, title: 'Die Volksabstimmung 1994', where: 'Ecke mit Wahlurne und Plakaten (rechts)', afb: 'AFB II–III',
+    intro: 'Die Archivarin hat Argumente aus der Debatte vor der Volksabstimmung gesammelt – leider ungeordnet.',
+    stages: [
+      { type: 'cat', prompt: 'Ordne zu: Welche Argumente brachten Befürworter, welche Gegner des Beitritts 1994 vor? (Es geht um die damaligen Positionen, nicht um deine Meinung.)',
+        cats: ['Befürworter', 'Gegner'],
+        items: [
+          { t: 'Die volle Teilnahme am Binnenmarkt sichert Exporte und Arbeitsplätze.', c: 0 },
+          { t: 'Die immerwährende Neutralität könnte durch die gemeinsame Außen- und Sicherheitspolitik ausgehöhlt werden.', c: 1 },
+          { t: 'Als Mitglied bestimmt Österreich die Regeln mit, statt sie im EWR nur zu übernehmen.', c: 0 },
+          { t: 'Mehr Transitverkehr durch die Alpen belastet Umwelt und Bevölkerung.', c: 1 },
+          { t: 'Mehr Wettbewerb soll Preise senken und Haushalte entlasten.', c: 0 },
+          { t: 'Bäuerinnen und Bauern fürchten Preisdruck durch Agrarprodukte aus anderen Mitgliedstaaten.', c: 1 },
+          { t: 'Die europäische Einigung ist ein Friedensprojekt, an dem Österreich teilhaben soll.', c: 0 },
+          { t: 'Entscheidungen wandern von Wien nach Brüssel – Verlust an Selbstbestimmung.', c: 1 }],
+        hints: ['Frage dich bei jedem Satz: Beschreibt er eine Chance oder eine Befürchtung?', 'Befürworter betonten Wirtschaft, Mitsprache und Frieden; Gegner Neutralität, Verkehr, Landwirtschaft und Souveränität. Vergleiche mit den Kritikpunkten, die das Schulbuch zur EU heute nennt.'],
+        explain: 'Beide Seiten hatten nachvollziehbare Argumente. Manche davon – etwa „die in Brüssel entscheiden alles“ – findest du in der heutigen EU-Kritik wieder.' },
+      { type: 'mc', prompt: 'Fakten und Deutung.',
+        qs: [
+          { q: 'Was geschah am 24. Juni 1994 auf Korfu?', opts: [
+            { t: 'Bundeskanzler Franz Vranitzky und Außenminister Alois Mock unterzeichneten den Beitrittsvertrag.', ok: 1 },
+            { t: 'Dort fand die Volksabstimmung statt.', fb: 'Die Volksabstimmung fand kurz vor dem Gipfel in Korfu in Österreich statt.' },
+            { t: 'Österreich überreichte den Beitrittsantrag.', fb: 'Der Antrag stammt von 1989.' },
+            { t: 'Der Vertrag von Maastricht wurde unterzeichnet.', fb: 'Der Vertrag von Maastricht trat bereits am 1. November 1993 in Kraft.' }] },
+          { q: 'Welche Aussage zum Ergebnis der Volksabstimmung ist richtig?', opts: [
+            { t: 'Rund zwei Drittel (67 %) stimmten mit Ja.', ok: 1 },
+            { t: 'Die Abstimmung ging knapp mit 50,3 % aus.', fb: 'Das Ergebnis war deutlich.' },
+            { t: 'Eine Mehrheit stimmte dagegen, die Regierung trat trotzdem bei.', fb: 'Die Mehrheit stimmte für den Beitritt.' },
+            { t: 'Nur ein Drittel stimmte mit Ja.', fb: 'Prüfe die Zeitleiste der Erweiterungsschritte im Schulbuch.' }] },
+          { q: 'Welche Staaten traten gemeinsam mit Österreich am 1. Jänner 1995 bei, und welche blieben draußen?', opts: [
+            { t: 'Schweden und Finnland traten bei; Norwegen, Island und Liechtenstein nehmen bis heute über den EWR am Binnenmarkt teil.', ok: 1 },
+            { t: 'Die Schweiz und Liechtenstein traten bei.', fb: 'Die Schweiz lehnte schon den EWR in einer Volksabstimmung ab und setzt auf bilaterale Abkommen.' },
+            { t: 'Polen und Ungarn traten bei.', fb: 'Sie kamen 2004 dazu.' },
+            { t: 'Norwegen und Island traten bei.', fb: 'Beide sind EWR-, aber keine EU-Mitglieder.' }] },
+          { q: 'Das Schulbuch spricht von einer „klaren Mehrheit“. Was kann das Ergebnis einer Volksabstimmung nicht aussagen?', opts: [
+            { t: 'Aus welchen Gründen die Menschen zugestimmt oder abgelehnt haben – und ob diese Haltung dauerhaft bleibt.', ok: 1 },
+            { t: 'Wie viele Menschen mit Ja gestimmt haben.', fb: 'Genau das zeigt das Ergebnis.' },
+            { t: 'Ob die Mehrheit für den Beitritt war.', fb: 'Das zeigt das Ergebnis eindeutig.' },
+            { t: 'Ob Österreich der EU beitreten durfte.', fb: 'Das Ergebnis war die Grundlage für den Beitritt.' }] }],
+        hints: ['Sieh dir im Schulbuch die Zeitleiste der Erweiterungsschritte und das Foto zur Vertragsunterzeichnung an. Für die dritte Frage hilft der Abschnitt über EFTA und EWR.', 'Ein Abstimmungsergebnis ist eine Zahl. Was müsste man zusätzlich wissen, um Motive zu erklären?'],
+        explain: 'Die Volksabstimmung am 12. Juni 1994 war verfassungsrechtlich vorgeschrieben, weil der Beitritt die Bundesverfassung grundlegend veränderte. Der Beitrittsvertrag trat am 1. Jänner 1995 in Kraft.' }],
+    learn: 'Kurz vor dem Gipfel auf <b>Korfu</b> (24. Juni 1994, Unterzeichnung des Beitrittsvertrags) stimmten rund <b>zwei Drittel</b> für den Beitritt. Befürworter betonten Binnenmarkt, Mitsprache und Frieden, Gegner Neutralität, Transit, Landwirtschaft und Souveränität. Am <b>1. Jänner 1995</b> traten Österreich, Schweden und Finnland bei.'
+  },
+  r1_text: {
+    room: 0, title: 'Arbeitsauftrag: EWR oder EU?', where: 'Schreibmaschine (links vorne)', afb: 'AFB III',
+    intro: 'An der Schreibmaschine liegt ein Auftrag für einen Archivbeitrag.',
+    stages: [
+      { type: 'write', op: 'Erörtere',
+        prompt: 'War der Europäische Wirtschaftsraum (EWR) 1994 für Österreich eine gleichwertige Alternative zur EU-Mitgliedschaft? Erörtere die Frage. Nutze die Informationen des Schulbuchs zu EFTA, EWR und zum Vertrag von Maastricht, den „Brief nach Brüssel“ sowie Argumente aus der Debatte von 1994 und komme zu einem begründeten Ergebnis.',
+        min: 450,
+        horizon: ['EWR: Teilnahme an den vier Freiheiten, aber Übernahme von rund zwei Drittel des EG-Rechts ohne Sitz in den Organen, die es beschließen', 'Agrarbereich im EWR ausgenommen; EFTA keine Zollunion, keine politischen Ziele', 'EU seit Maastricht: Unionsbürgerschaft, Wirtschafts- und Währungsunion, GASP, Zusammenarbeit in Justiz und Inneres', 'Neutralitätsvorbehalt im Beitrittsantrag und mögliches Spannungsfeld mit der GASP', 'Vergleich mit anderen Wegen: Norwegen/Island (EWR), Schweiz (bilaterale Abkommen)', 'Abwägung von Pro und Contra und eigenes, begründetes Urteil'],
+        hints: ['Gliederung: Fragestellung – Argumente für den EWR als Alternative – Argumente dagegen – Abwägung – Urteil.', 'Schlüsselfrage: Wer beschließt die Regeln des Binnenmarktes, und wer muss sie übernehmen?'] }],
+    learn: 'Der <b>EWR</b> öffnete den Binnenmarkt für EFTA-Staaten, verlangte aber die Übernahme von EG-Recht ohne Mitsprache in den Organen. Die <b>EU</b> ist seit <b>Maastricht</b> zusätzlich eine politische Union.'
+  },
+  // ================= RAUM 2 =================
+  r2_inst: {
+    room: 1, title: 'Wer macht was in der EU?', where: 'Organigramm an der linken Wand', afb: 'AFB I–II',
+    intro: 'Auf dem Organigramm fehlen alle Beschriftungen. Rekonstruiere es mit Hilfe des Schulbuchs.',
+    stages: [
+      { type: 'assign', prompt: 'Wähle für jedes Organ die Zusammensetzung und die Hauptaufgabe. Achtung: Es gibt je eine Antwort zu viel.',
+        cols: [{ name: 'Zusammensetzung', opts: ['Staats- und Regierungschefs der Mitgliedstaaten, dazu die Präsidentin/der Präsident des Europäischen Rates und der Kommission', 'Fachministerinnen und -minister der Mitgliedstaaten (z. B. Außen- oder Agrarminister)', '27 Kommissarinnen und Kommissare – eine/r je Mitgliedstaat', '720 Abgeordnete, alle fünf Jahre direkt gewählt', 'Abgeordnete der nationalen Parlamente aller Europarats-Staaten'] },
+          { name: 'Hauptaufgabe', opts: ['legt die allgemeinen politischen Zielvorstellungen und Prioritäten fest', 'verabschiedet Rechtsvorschriften gemeinsam mit dem Parlament, schließt internationale Verträge und entwickelt die GASP', 'erarbeitet Vorschläge für neue Rechtsvorschriften, verwaltet den Haushalt und setzt EU-Recht durch', 'Gesetzgebung, Bewilligung des Haushalts und Kontrolle der anderen Institutionen', 'sorgt für die Stabilität des Euro und der Preise'] }],
+        rows: [{ t: 'Europäischer Rat', a: [0, 0] }, { t: 'Rat der EU (Ministerrat)', a: [1, 1] }, { t: 'Europäische Kommission', a: [2, 2] }, { t: 'Europäisches Parlament', a: [3, 3] }],
+        hints: ['Im Schulbuch findest du einen Abschnitt „Politische Organe und andere Einrichtungen“ und das Schaubild „Die EU auf einen Blick“.', 'Unterscheide genau: der <b>Europäische Rat</b> (Staats- und Regierungschefs, politische Richtung) und der <b>Rat der EU</b> (Fachminister, Gesetzgebung).'],
+        explain: 'Parlament, Rat und Kommission bilden das „<b>institutionelle Dreieck</b>“: Die Kommission schlägt vor, Parlament und Rat beschließen.' },
+      { type: 'cat', prompt: 'Weitere Einrichtungen: Ordne die Merkmale zu. Vorsicht vor Verwechslungen!', cats: ['Gerichtshof der EU', 'Rechnungshof', 'Zentralbank', 'Europarat (kein EU-Organ)'],
+        items: [
+          { t: 'stellt sicher, dass das europäische Recht eingehalten wird', c: 0 },
+          { t: 'überprüft die Finanzierung der Aktivitäten der EU', c: 1 },
+          { t: 'ist für die Währungspolitik verantwortlich', c: 2 },
+          { t: 'Europäischer Gerichtshof für Menschenrechte in Straßburg', c: 3, fb: 'Verwechslungsgefahr: Der Gerichtshof für Menschenrechte gehört zum Europarat, der Gerichtshof der EU zur EU.' },
+          { t: 'Europäische Konvention zum Schutze der Menschenrechte (1950)', c: 3 },
+          { t: 'setzt EU-Recht gemeinsam mit der Kommission durch', c: 0 },
+          { t: 'sorgt für die Stabilität des Finanzsystems und der Preise', c: 2 },
+          { t: '1949 gegründet, Sitz in Straßburg, vollkommen unabhängig von der EU', c: 3 }],
+        hints: ['Lies im Schulbuch den Abschnitt über den Europarat und die Liste der „weiteren Organe“.', 'Menschenrechtskonvention und Menschenrechtsgerichtshof gehören zum Europarat – nicht zur EU.'],
+        explain: 'Der Europarat ist eine eigenständige zwischenstaatliche Organisation. Alle EU-Staaten sind dort Mitglied, er ist aber kein Organ der EU.' },
+      { type: 'mc', prompt: 'Vertiefung.',
+        qs: [
+          { q: 'Wie kommt die Präsidentin bzw. der Präsident der Europäischen Kommission ins Amt?', opts: [
+            { t: 'Der Europäische Rat schlägt eine Person vor – dabei wirkt sich das Ergebnis der Europawahl aus –, das Europäische Parlament muss sie in geheimer Wahl bestätigen.', ok: 1 },
+            { t: 'Die Unionsbürgerinnen und -bürger wählen sie direkt.', fb: 'Eine Direktwahl gibt es nicht.' },
+            { t: 'Der Gerichtshof der EU ernennt sie.', fb: 'Der Gerichtshof ist ein Gericht und ernennt niemanden.' },
+            { t: 'Das Amt wechselt halbjährlich zwischen den Mitgliedstaaten.', fb: 'Dafür gibt es keinen Beleg im Schulbuch. Lies nach, wer vorschlägt und wer bestätigt.' }] },
+          { q: 'Im Schulbuchtext steht, das Europäische Parlament habe 720 Abgeordnete; im Schaubild „Die EU auf einen Blick“ steht 705. Wie erklärt sich das?', opts: [
+            { t: 'Die Angaben haben einen unterschiedlichen Stand: Das Schaubild zeigt den Stand 2020, der Text die Zahl seit der Europawahl 2024. Bei Zahlen immer auf das Datum achten!', ok: 1 },
+            { t: 'Eine der beiden Zahlen ist einfach falsch; man kann nicht wissen, welche.', fb: 'Schau genauer: Das Schaubild nennt seinen Stand.' },
+            { t: 'In der Grafik fehlen die nicht stimmberechtigten Abgeordneten.', fb: 'Das Schaubild ist einfach älter. Suche den Hinweis auf den Stand.' },
+            { t: 'Die 15 Abgeordneten Österreichs sind im Schaubild nicht mitgezählt.', fb: 'Österreich hat nicht 15 Abgeordnete. Das Schaubild hat einen anderen Stand.' }] },
+          { q: 'Wonach sind die Abgeordneten im Europäischen Parlament gruppiert?', opts: [
+            { t: 'Nach politischen Fraktionen – nicht nach Staatszugehörigkeit.', ok: 1 },
+            { t: 'Nach Mitgliedstaaten, alphabetisch geordnet.', fb: 'Lies im Schulbuch nach, wie die Abgeordneten zusammenarbeiten.' },
+            { t: 'Nach dem Alter.', fb: 'Das ist kein Gliederungsprinzip des Parlaments.' },
+            { t: 'Nach Ausschüssen der Regionen.', fb: 'Der Ausschuss der Regionen ist eine eigene Einrichtung.' }] }],
+        hints: ['Alle drei Antworten findest du im Abschnitt über die politischen Organe und im Schaubild.', 'Frage 2: Schau unten rechts ins Schaubild.'],
+        explain: 'Der Europarat, der Europäische Rat und der Rat der EU werden oft verwechselt. Wer die Zusammensetzung kennt, kann sie sicher unterscheiden.' }],
+    learn: 'Der <b>Europäische Rat</b> (Staats- und Regierungschefs) gibt die politische Richtung vor. Die <b>Kommission</b> (27 Mitglieder) schlägt Rechtsvorschriften vor und setzt EU-Recht durch. <b>Parlament</b> (720 direkt gewählte Abgeordnete, in Fraktionen) und <b>Rat der EU</b> (Fachminister) beschließen gemeinsam. Dazu kommen <b>Gerichtshof</b>, <b>Rechnungshof</b> und <b>EZB</b>. Der <b>Europarat</b> mit der Menschenrechtskonvention ist keine EU-Institution.'
+  },
+  r2_gesetz: {
+    room: 1, title: 'Wie entsteht EU-Recht?', where: 'Rednerpult (rechts)', afb: 'AFB II–III',
+    intro: 'Die Mappe am Rednerpult enthält die Stationen eines Gesetzgebungsverfahrens – in falscher Reihenfolge.',
+    stages: [
+      { type: 'order', prompt: 'Bring die Schritte in die richtige Reihenfolge (vereinfacht).',
+        items: ['Der Europäische Rat gibt die allgemeine politische Richtung und die Prioritäten vor.', 'Die Europäische Kommission erarbeitet einen Vorschlag für eine neue Rechtsvorschrift.', 'Die nationalen Parlamente – in Österreich Nationalrat und Bundesrat – prüfen, ob das Subsidiaritätsprinzip eingehalten wird.', 'Das Europäische Parlament und der Rat der EU beraten und beschließen die Rechtsvorschrift gemeinsam.', 'Kommission und Mitgliedstaaten setzen die Vorschrift um; die Kommission überwacht gemeinsam mit dem Gerichtshof die Einhaltung.'],
+        hints: ['Nutze das Schaubild „Die EU auf einen Blick“: Wer gibt die Richtung vor, wer schlägt vor, wer beschließt?', 'Die nationalen Parlamente prüfen einen Vorschlag, bevor er beschlossen wird. Umgesetzt wird erst nach dem Beschluss.'],
+        explain: 'Seit dem Vertrag von <b>Lissabon</b> sind Parlament und Rat bei der Gesetzgebung gleichberechtigt, und die nationalen Parlamente wurden gestärkt.' },
+      { type: 'cat', prompt: 'Primärrecht oder Rechtsvorschrift? Ordne zu.', cats: ['Verträge (Primärrecht)', 'EU-Rechtsvorschriften'],
+        items: [{ t: 'Vertrag von Lissabon', c: 0 }, { t: 'wird von den Staats- und Regierungschefs abgeschlossen und von den nationalen Parlamenten ratifiziert', c: 0 }, { t: 'legt Befugnisse und Zuständigkeiten der EU-Organe fest', c: 0 }, { t: 'wird von der Kommission vorgeschlagen', c: 1 }, { t: 'wird von Parlament und Rat gemeinsam beschlossen', c: 1 }, { t: 'Beispiel: verpflichtende Kennzeichnung von Lebensmitteln', c: 1 }, { t: 'Vertrag über die Arbeitsweise der Europäischen Union (AEUV)', c: 0 }],
+        hints: ['Im Schulbuch steht, was man unter „Primärrecht“ versteht und wer die Verträge abschließt.', 'Verträge sind die Grundlage; Rechtsvorschriften entstehen im institutionellen Dreieck.'],
+        explain: 'Die <b>Verträge</b> sind das Fundament: Nur was dort als Zuständigkeit der EU festgelegt ist, kann durch Rechtsvorschriften geregelt werden.' },
+      { type: 'mc', prompt: 'Wende das Gelernte an.',
+        qs: [
+          { q: 'Nach dem Subsidiaritätsprinzip soll die EU nur tätig werden, wenn auf ihrer Ebene bessere Ergebnisse erzielt werden. Welcher Vorschlag widerspricht diesem Prinzip am deutlichsten?', opts: [
+            { t: 'Eine EU-weite Regel für die Öffnungszeiten von Gemeindebüchereien.', ok: 1 },
+            { t: 'Gemeinsame Grenzwerte für Luftschadstoffe.', fb: 'Schadstoffe machen an Grenzen nicht Halt – hier kann die EU-Ebene bessere Ergebnisse erzielen.' },
+            { t: 'Einheitliche Rechte für Flugpassagiere.', fb: 'Flugreisen sind häufig grenzüberschreitend – gemeinsame Regeln sind hier sinnvoll.' },
+            { t: 'Gemeinsamer Konsumentenschutz beim Online-Einkauf im EU-Ausland.', fb: 'Grenzüberschreitender Handel lässt sich auf EU-Ebene besser regeln.' }] },
+          { q: 'Was änderte der Vertrag von Lissabon an der Stellung des Europäischen Parlaments?', opts: [
+            { t: 'Es wurde aufgewertet und ist bei der Gesetzgebung neben dem Rat zum gleichberechtigten Gesetzgeber geworden.', ok: 1 },
+            { t: 'Es darf seither Gesetze ganz allein beschließen.', fb: 'Parlament und Rat beschließen gemeinsam.' },
+            { t: 'Es wurde durch den Europäischen Rat ersetzt.', fb: 'Das Parlament besteht weiter und wurde gestärkt.' },
+            { t: 'Seine Mitglieder werden seither von den nationalen Parlamenten ernannt.', fb: 'Das Parlament wird direkt gewählt.' }] }],
+        hints: ['Lies die Abschnitte zum Vertrag von Lissabon: „Ein demokratischeres und transparenteres Europa“.', 'Frage 1: Bei welchem Thema gibt es keinen grenzüberschreitenden Bezug?'],
+        explain: 'Subsidiarität bedeutet: So viel wie möglich auf der Ebene, die den Menschen am nächsten ist – so viel EU wie nötig.' }],
+    learn: 'Rechtsvorschriften entstehen im <b>institutionellen Dreieck</b>: Die Kommission schlägt vor, <b>Parlament und Rat</b> beschließen gemeinsam, Kommission und Mitgliedstaaten setzen um. Grundlage sind die <b>Verträge (Primärrecht)</b>. Nach dem <b>Subsidiaritätsprinzip</b> handelt die EU nur, wo sie bessere Ergebnisse erzielt; die nationalen Parlamente wachen darüber.'
+  },
+  r2_qmv: {
+    room: 1, title: 'Abstimmung im Rat: die doppelte Mehrheit', where: 'Runder Ratstisch und Bildschirm', afb: 'AFB II–III',
+    intro: 'Am Ratstisch steht eine Abstimmungsmaschine. Sie rechnet mit den aktuellen Bevölkerungsanteilen und zeigt live, ob eine qualifizierte Mehrheit zustande kommt. Die Regel aus dem Vertrag von Lissabon kennst du aus dem Schulbuch. <b>Zusatzinfo:</b> Eine Sperrminorität, die eine Entscheidung verhindert, braucht mindestens vier Staaten.',
+    stages: [
+      { type: 'qmv', prompt: 'Löse die Abstimmungsfälle mit Hilfe der Maschine.',
+        tasks: [
+          { t: 'Fall A: Nur 15 Staaten stimmen zu, darunter Deutschland, Frankreich, Italien, Spanien, Polen und Österreich. Wird die Vorlage angenommen?', yes: ['DE', 'FR', 'IT', 'ES', 'PL', 'AT', 'SK', 'IE', 'HR', 'LT', 'SI', 'LV', 'EE', 'CY', 'LU'], ans: 1, fb: 'Angenommen: 15 Staaten (55 %) vertreten 73,48 % der Bevölkerung – beide Bedingungen sind erfüllt.' },
+          { t: 'Fall B: 24 Staaten stimmen zu. Nur Deutschland, Frankreich und Italien stimmen dagegen – zusammen fast 47 % der Bevölkerung. Wird die Vorlage angenommen?', yes: without('DE', 'FR', 'IT'), ans: 1, fb: 'Angenommen! Die Ja-Staaten erreichen zwar nur 53 % der Bevölkerung, aber eine Sperrminorität braucht mindestens vier Staaten. Drei große Staaten allein können nicht blockieren.' },
+          { t: 'Fall C: 20 Staaten stimmen zu. Deutschland, Frankreich, Polen, Österreich, Ungarn, Tschechien und die Slowakei stimmen dagegen. Ergebnis?', yes: without('DE', 'FR', 'PL', 'AT', 'HU', 'CZ', 'SK'), ans: 0, fb: 'Abgelehnt: Die 20 Ja-Staaten vertreten nur 50,29 % der Bevölkerung – die 65-%-Hürde wird verfehlt.' },
+          { t: 'Fall D: Österreich will eine Vorlage verhindern. Stelle eine Sperrminorität aus genau vier Staaten zusammen – Österreich muss dabei sein. Tippe Staaten an, um sie auf „Nein“ zu setzen.', build: true }],
+        hints: ['Suche im Schulbuch die Definition der „doppelten Mehrheit“. Lies dann an der Maschine beide Anzeigen ab: Anzahl der Ja-Staaten und Bevölkerungsanteil.', 'Fall B: Lies die Zusatzinfo in der Einleitung. Fall D: Die Nein-Staaten brauchen zusammen mehr als 35 % der Bevölkerung; Österreich hat nur 2,03 %. Du brauchst also große Partner.'],
+        explain: 'Die doppelte Mehrheit verbindet zwei Prinzipien: die Gleichheit der Staaten und die Gleichheit der Bürgerinnen und Bürger.' },
+      { type: 'mc', prompt: 'Schlussfolgerungen.',
+        qs: [
+          { q: 'Was zeigt die Übung über die Stellung kleiner Mitgliedstaaten wie Österreich?', opts: [
+            { t: 'Bei Mehrheitsentscheidungen kann Österreich allein nichts verhindern und braucht Verbündete – auch bevölkerungsreiche. Wo Einstimmigkeit gilt, etwa bei der Aufnahme neuer Mitglieder, kann es dagegen allein blockieren.', ok: 1 },
+            { t: 'Österreich kann jede Entscheidung im Rat allein blockieren.', fb: 'Das gilt nur, wo Einstimmigkeit nötig ist.' },
+            { t: 'Kleine Staaten haben im Rat überhaupt kein Gewicht.', fb: 'Die Bedingung „55 % der Staaten“ schützt gerade auch kleine Staaten.' },
+            { t: 'Im Rat zählt nur die Bevölkerungszahl.', fb: 'Es zählen beide Kriterien.' }] },
+          { q: 'Wie unterscheidet sich die heutige Regel von jener des Vertrags von Nizza?', opts: [
+            { t: 'Nach Nizza hatten die Staaten feste, nach Bevölkerung gewichtete Stimmen; seit 2014 gilt die doppelte Mehrheit aus Staaten und Bevölkerung.', ok: 1 },
+            { t: 'Nizza führte die Einstimmigkeit für alle Entscheidungen ein.', fb: 'Nizza ging es um die Handlungsfähigkeit einer größeren EU – nicht um mehr Einstimmigkeit.' },
+            { t: 'Nach Nizza hatte jeder Staat genau eine Stimme.', fb: 'Nizza gewichtete die Stimmen neu; große Staaten erhielten mehr Gewicht.' },
+            { t: 'Es gibt keinen Unterschied.', fb: 'Der Vertrag von Lissabon hat die Regel geändert.' }] }],
+        hints: ['Im Schulbuch steht, wo Einstimmigkeit nötig ist – etwa im Abschnitt über die Erweiterung.', 'Vergleiche die Abschnitte zu den Verträgen von Nizza und Lissabon.'],
+        explain: 'Im Rat müssen Koalitionen gebildet werden – Verhandlungsgeschick ist für kleine Staaten entscheidend.' }],
+    learn: 'Seit 2014 entscheidet der <b>Rat der EU</b> mit <b>qualifizierter Mehrheit</b> nach dem Prinzip der <b>doppelten Mehrheit</b>: 55 % der Staaten, die mindestens 65 % der Bevölkerung vertreten. Eine <b>Sperrminorität</b> braucht mindestens vier Staaten. Österreich vertritt rund 2 % der EU-Bevölkerung. Bei manchen Fragen, etwa der Aufnahme neuer Mitglieder, gilt <b>Einstimmigkeit</b>.'
+  },
+  r2_text: {
+    room: 1, title: 'Arbeitsauftrag: „Die da in Brüssel“?', where: 'Terminal (links vorne)', afb: 'AFB II–III',
+    intro: 'Am Terminal läuft ein Bürgerforum. Verfasse einen Beitrag.',
+    stages: [
+      { type: 'write', op: 'Analysiere und beurteile',
+        prompt: 'Manche Menschen haben das Gefühl, „die da in Brüssel“ entschieden alles. Analysiere, auf welchen Wegen Österreich und seine Bürgerinnen und Bürger Einfluss auf EU-Entscheidungen nehmen können (mindestens drei Wege, mindestens zwei Institutionen). Beurteile anschließend, ob die Kritik berechtigt ist.',
+        min: 450,
+        horizon: ['Nationale Wahlen: Die Regierung sitzt im Europäischen Rat (Bundeskanzler/in) und im Rat der EU (Ministerinnen und Minister)', 'Europawahl: direkt gewählte Abgeordnete, die in Fraktionen mit Abgeordneten anderer Länder zusammenarbeiten', 'Europäische Bürgerinitiative (eine Million Unterschriften aus mindestens sieben Staaten), Konsultationen und Bürgerdialoge', 'Nationale Parlamente und Subsidiaritätsprinzip', 'Doppelte Mehrheit und Sperrminorität: Koalitionen nötig; Einstimmigkeit z. B. bei der Erweiterung', 'Gegenargumente: Bürokratie, komplexe Verfahren, Bürgerferne; begründetes Urteil'],
+        hints: ['Analysieren = Wege herausarbeiten und erklären; beurteilen = mit Kriterien zu einem begründeten Urteil kommen.', 'Das Schulbuch nennt im Kapitel über Kritik und Probleme der EU mehrere Wege der Einflussnahme.'] }],
+    learn: 'Bürgerinnen und Bürger wirken über <b>nationale Wahlen</b>, die <b>Europawahl</b>, die <b>Europäische Bürgerinitiative</b> und Konsultationen auf die EU-Politik ein.'
+  },
+  // ================= RAUM 3 =================
+  r3_frei: {
+    room: 2, title: 'Die Kassa der vier Freiheiten', where: 'Kassa auf der Theke (rechts)', afb: 'AFB II',
+    intro: 'Die Kassa druckt Bons mit Fällen aus dem Binnenmarkt. Ordne jeden Fall einer der vier Freiheiten zu.',
+    stages: [
+      { type: 'cat', prompt: 'Welche Freiheit des Binnenmarktes ist jeweils betroffen?', cats: ['Waren', 'Personen', 'Dienstleistungen', 'Kapital'],
+        items: [
+          { t: 'Ein Weinbauer aus dem Burgenland verkauft ohne Zoll nach Bayern.', c: 0 }, { t: 'Eine Pflegerin aus der Slowakei nimmt eine Stelle in Linz an.', c: 1 },
+          { t: 'Eine Grazer Architektin plant ein Haus in Ljubljana, ohne dort ein Büro zu haben.', c: 2 }, { t: 'Ein Wiener kauft Aktien eines italienischen Unternehmens.', c: 3 },
+          { t: 'Ein Tiroler Student zieht für sein Masterstudium nach Leiden.', c: 1 }, { t: 'Ein Kärntner Installateur repariert eine Heizung in Udine.', c: 2 },
+          { t: 'Ein tschechisches Unternehmen liefert Autoteile nach Steyr.', c: 0 }, { t: 'Eine Salzburger Familie kauft eine Ferienwohnung in Kroatien.', c: 3 }],
+        hints: ['Im Schulbuch findest du die vier Freiheiten des Binnenmarktes. Frage dich: Wird etwas transportiert, zieht ein Mensch um, wird eine Leistung erbracht oder fließt Geld?', 'Dienstleistung: Die Person bleibt in ihrem Land ansässig und wird nur vorübergehend tätig. Personenverkehr: Arbeiten, Studieren, Wohnen in einem anderen Staat.'],
+        explain: 'Der <b>Binnenmarkt</b> (seit 1993) beruht auf freiem Waren-, Personen-, Dienstleistungs- und Kapitalverkehr.' },
+      { type: 'mc', prompt: 'Zollunion, Schengen und Euro – nicht dasselbe!',
+        qs: [
+          { q: 'Worin unterscheidet sich die EU als Zollunion von der EFTA?', opts: [
+            { t: 'Innerhalb der EU gibt es keine Zölle, nach außen einen gemeinsamen Außenzoll; die EFTA ist keine Zollunion und verfolgt keine politischen Zwecke.', ok: 1 },
+            { t: 'In der EFTA gibt es einen gemeinsamen Außenzoll, in der EU nicht.', fb: 'Es ist umgekehrt.' },
+            { t: 'Beide sind Zollunionen mit gemeinsamer Währung.', fb: 'Die EFTA ist keine Zollunion, und eine gemeinsame Währung gibt es nur in Teilen der EU.' },
+            { t: 'Die EU erhebt Zölle zwischen ihren Mitgliedstaaten.', fb: 'Seit 1968 gibt es innerhalb der Gemeinschaft keine Zölle mehr.' }] },
+          { q: 'Was regelt der Schengen-Raum?', opts: [
+            { t: 'Er baut die Grenzkontrollen zwischen den teilnehmenden Staaten ab – seit 2015 gab es in einigen Schengen-Staaten, auch in Österreich, aber immer wieder befristete Kontrollen.', ok: 1 },
+            { t: 'Die gemeinsame Währung.', fb: 'Das ist die Wirtschafts- und Währungsunion mit dem Euro.' },
+            { t: 'Die Wahl des Europäischen Parlaments.', fb: 'Damit hat Schengen nichts zu tun.' },
+            { t: 'Die Abschaffung der Zölle.', fb: 'Das ist die Zollunion. Schengen betrifft Personenkontrollen an den Grenzen.' }] },
+          { q: 'Seit wann zahlt man in Österreich mit Euro-Bargeld?', opts: [
+            { t: 'Seit 1. Jänner 2002 – zunächst in zwölf der damals fünfzehn Mitgliedstaaten.', ok: 1 }, { t: 'Seit dem EU-Beitritt 1995.', fb: '1995 galt noch der Schilling.' },
+            { t: 'Seit dem Vertrag von Lissabon 2009.', fb: 'Der Euro war damals längst eingeführt.' }, { t: 'Seit dem Vertrag von Maastricht 1993.', fb: 'Maastricht legte das Ziel fest; eingeführt wurde das Bargeld später.' }] }],
+        hints: ['Schlag im Schulbuch bei EFTA und EWR, beim Vertrag von Maastricht und beim Schengen-Abkommen nach.', 'Zollunion = keine Zölle nach innen, gemeinsamer Außenzoll nach außen.'],
+        explain: 'EU-Mitgliedschaft, Schengen-Raum und Euroraum sind unterschiedliche „Kreise“ europäischer Zusammenarbeit.' }],
+    learn: 'Der <b>Binnenmarkt</b> garantiert die <b>vier Freiheiten</b>. Die EU ist eine <b>Zollunion</b>, die EFTA nicht. Der <b>Schengen-Raum</b> baut Grenzkontrollen ab; seit 2015 gab es aber immer wieder befristete Kontrollen. Euro-Bargeld gibt es seit 1. Jänner 2002.'
+  },
+  r3_faelle: {
+    room: 2, title: 'Fälle von der Pinnwand', where: 'Pinnwand an der Rückwand', afb: 'AFB II',
+    intro: 'Gäste haben Fragen an die Pinnwand geheftet. Löse die Fälle mit dem, was du über Unionsbürgerschaft und die EU im Alltag weißt.',
+    stages: [
+      { type: 'mc', prompt: 'Wende dein Wissen an.',
+        qs: [
+          { q: 'Lena studiert in Linz und möchte ein Semester an der Universität Bologna verbringen. Was hilft ihr dabei?', opts: [
+            { t: 'Erasmus+ unterstützt den Aufenthalt; über das Leistungspunktesystem ECTS aus dem Bologna-Prozess können ihre Prüfungen in Linz angerechnet werden.', ok: 1 },
+            { t: 'Der Bologna-Prozess verpflichtet alle Universitäten zu denselben Lehrplänen.', fb: 'Ziel ist die Vergleichbarkeit und Anerkennung von Abschlüssen, nicht identische Lehrpläne.' },
+            { t: 'Erasmus gibt es nur für Lehrlinge.', fb: 'Erasmus ist vor allem als Förderprogramm für Studierende bekannt geworden.' },
+            { t: 'Sie braucht als Österreicherin ein Visum für Italien.', fb: 'Unionsbürgerinnen und -bürger dürfen sich in allen Mitgliedstaaten aufhalten.' }] },
+          { q: 'Zuzana aus der Slowakei nimmt eine Stelle als Pflegerin in Linz an. Welche Rechte hat sie?', opts: [
+            { t: 'Sie hat Anspruch auf Gleichbehandlung beim Zugang zur Beschäftigung und bei den Arbeitsbedingungen; ihre nahen Familienangehörigen dürfen mit ihr in Österreich leben.', ok: 1 },
+            { t: 'Sie darf arbeiten, aber nur zu einem geringeren Lohn als Einheimische.', fb: 'Die Arbeitnehmerfreizügigkeit garantiert Gleichbehandlung.' },
+            { t: 'Ihre Kinder dürfen nicht nach Österreich mitkommen.', fb: 'Nahe Familienangehörige dürfen sich mit ihr im Aufnahmestaat aufhalten.' },
+            { t: 'Sie braucht eine Arbeitserlaubnis, die jährlich neu beantragt werden muss.', fb: 'Unionsbürgerinnen und -bürger dürfen in jedem Mitgliedstaat arbeiten.' }] },
+          { q: 'Jonas ist deutscher Staatsbürger und lebt in der Stadt Salzburg. An welchen Wahlen darf er hier teilnehmen?', opts: [
+            { t: 'An der Gemeinderatswahl und an der Wahl zum Europäischen Parlament – nicht aber an der Nationalratswahl.', ok: 1 },
+            { t: 'An allen Wahlen, weil er EU-Bürger ist.', fb: 'Die Unionsbürgerschaft gibt das Wahlrecht auf kommunaler und europäischer Ebene – nicht auf nationaler.' },
+            { t: 'An keiner, weil er kein österreichischer Staatsbürger ist.', fb: 'Unionsbürger sind bei Kommunalwahlen wahlberechtigt.' },
+            { t: 'Nur an der Nationalratswahl.', fb: 'Gerade die Nationalratswahl ist österreichischen Staatsbürgerinnen und -bürgern vorbehalten.' }] },
+          { q: 'Eine Schulklasse will erreichen, dass die EU strengere Regeln gegen Lebensmittelverschwendung erlässt. Welcher Weg ist realistisch?', opts: [
+            { t: 'Eine Europäische Bürgerinitiative: Mit einer Million Unterschriften aus mindestens sieben Mitgliedstaaten kann die Kommission aufgefordert werden, einen Rechtsakt vorzuschlagen.', ok: 1 },
+            { t: 'Eine Beschwerde beim Europäischen Gerichtshof für Menschenrechte.', fb: 'Der Gerichtshof für Menschenrechte gehört zum Europarat und erlässt keine EU-Regeln.' },
+            { t: 'Ein Brief an den Europäischen Rat, der das Gesetz dann allein beschließt.', fb: 'Der Europäische Rat beschließt keine Rechtsvorschriften.' },
+            { t: 'Mit 1 000 Unterschriften muss das Parlament das Gesetz beschließen.', fb: 'Die Hürde ist viel höher – und die Bürgerinitiative richtet sich an die Kommission.' }] },
+          { q: 'Mia wird beim Interrail-Urlaub in Portugal krank und muss zum Arzt. Was hilft ihr?', opts: [
+            { t: 'Die Europäische Krankenversicherungskarte, mit der sie im EU-Ausland medizinisch versorgt werden kann.', ok: 1 },
+            { t: 'Der Euro, weil man in Portugal damit bezahlen kann.', fb: 'Das erleichtert das Bezahlen, regelt aber nicht die Krankenversicherung.' },
+            { t: 'Das Schengen-Abkommen.', fb: 'Schengen betrifft Grenzkontrollen, nicht die Gesundheitsversorgung.' },
+            { t: 'Gar nichts – im Ausland muss sie alles selbst bezahlen.', fb: 'Die EU sieht hier eine Regelung vor. Sieh dir die Übersicht „Ich und die EU“ an.' }] },
+          { q: 'Ein Mitgliedstaat hält sich nicht an eine EU-Rechtsvorschrift. Wer sorgt dafür, dass das EU-Recht eingehalten wird?', opts: [
+            { t: 'Die Europäische Kommission – sie setzt EU-Recht gemeinsam mit dem Gerichtshof der EU durch.', ok: 1 },
+            { t: 'Der Europarat.', fb: 'Der Europarat ist keine EU-Institution.' },
+            { t: 'Der Europäische Rechnungshof.', fb: 'Der Rechnungshof prüft die Finanzen der EU.' },
+            { t: 'Der Ausschuss der Regionen.', fb: 'Er vertritt die regionalen Gebietskörperschaften und hat beratende Aufgaben.' }] }],
+        hints: ['Im Schulbuch helfen dir die Abschnitte zu Maastricht (Unionsbürgerschaft), zu Erasmus+ und Bologna, zur Freizügigkeit, zur Übersicht „Ich und die EU“ und zur Bürgerinitiative.', 'Unionsbürgerinnen und -bürger sind bei Kommunalwahlen wahlberechtigt. Die Bürgerinitiative richtet sich an die Kommission.'],
+        explain: 'Die <b>Unionsbürgerschaft</b> ergänzt die nationale Staatsbürgerschaft und bringt eigene Rechte.' }],
+    learn: 'Die <b>Unionsbürgerschaft</b> bringt u. a. <b>Freizügigkeit</b> mit Gleichbehandlung im Beruf und das Wahlrecht bei <b>Kommunal- und Europawahlen</b>. <b>Erasmus+</b> und der <b>Bologna-Prozess</b> erleichtern das Studium im Ausland. Über die <b>Europäische Bürgerinitiative</b> kann man die Kommission auffordern, einen Rechtsakt vorzuschlagen. Die <b>Kommission</b> setzt mit dem Gerichtshof EU-Recht durch.'
+  },
+  r3_mythos: {
+    room: 2, title: 'Mythos oder Fakt?', where: 'Zeitungsständer (links)', afb: 'AFB II–III',
+    intro: 'Der „Europa-Bote“ druckt Behauptungen über die EU. Prüfe sie wie ein Faktencheck-Team – das Schulbuch ist dabei deine Quelle.',
+    stages: [
+      { type: 'cat', prompt: 'Ordne jede Behauptung ein.', cats: ['Fakt', 'Mythos', 'Fakt, aber überholt'],
+        items: [
+          { t: 'Die Mitglieder der EU-Kommission werden direkt von den Bürgerinnen und Bürgern gewählt.', c: 1 },
+          { t: 'Der Europarat in Straßburg ist ein Organ der EU.', c: 1 },
+          { t: 'Das Europäische Parlament ist an der Gesetzgebung nur sehr eingeschränkt beteiligt.', c: 2, fb: 'Zur Zeit der Einheitlichen Europäischen Akte (1987) stimmte das. Seit Lissabon ist das Parlament gleichberechtigter Gesetzgeber.' },
+          { t: 'Im Rat haben bevölkerungsreiche Staaten eine feste, höhere Stimmenzahl.', c: 2, fb: 'So regelte es der Vertrag von Nizza. Seit 2014 gilt die doppelte Mehrheit.' },
+          { t: 'Ein Mitgliedstaat kann aus der EU austreten.', c: 0, fb: 'Seit Lissabon vorgesehen – Großbritannien trat 2020 aus.' },
+          { t: 'Im Schengen-Raum gibt es niemals Grenzkontrollen.', c: 1, fb: 'Seit 2015 gab es in einigen Staaten, auch in Österreich, immer wieder befristete Kontrollen.' },
+          { t: 'Über die Aufnahme neuer Mitglieder müssen alle EU-Staaten einstimmig entscheiden.', c: 0 },
+          { t: 'Die Charta der Grundrechte der EU ist rechtsverbindlich.', c: 0, fb: 'Seit dem Vertrag von Lissabon.' }],
+        hints: ['Erinnere dich an Raum 2 und lies im Schulbuch bei den Verträgen von Nizza und Lissabon sowie beim Thema Erweiterung nach.', 'Zwei Behauptungen beschreiben Regeln, die es früher gab – vor dem Vertrag von Lissabon.'],
+        explain: 'Viele EU-Mythen beruhen auf Verwechslungen oder auf Regeln, die längst geändert wurden.' },
+      { type: 'mc', prompt: 'Quellenkritik – auch beim Schulbuch.',
+        qs: [
+          { q: 'Zwei Behauptungen waren früher richtig. Was folgt daraus für den Umgang mit Informationen über die EU?', opts: [
+            { t: 'Aussagen haben ein Datum: Man muss prüfen, auf welchen Stand sich eine Angabe bezieht und ob eine Regel noch gilt.', ok: 1 },
+            { t: 'Was einmal stimmt, bleibt immer wahr.', fb: 'Verträge und Regeln ändern sich – Aktualität ist ein Prüfkriterium.' },
+            { t: 'Zeitungen sind grundsätzlich unzuverlässig.', fb: 'Pauschales Misstrauen ersetzt keine Prüfung einzelner Aussagen.' },
+            { t: 'Nur Aussagen von Politikerinnen und Politikern sind verlässlich.', fb: 'Auch politische Aussagen verfolgen Absichten und müssen geprüft werden.' }] },
+          { q: 'Im Schulbuch steht, der Schengen-Raum umfasse 26 Staaten (Stand 2021). Wie gehst du mit dieser Angabe um?', opts: [
+            { t: 'Ich beachte das Datum und prüfe die Zahl mit einer aktuellen, verlässlichen Quelle (z. B. Rat der EU, Bundeskanzleramt) – heute sind es 29 Staaten.', ok: 1 },
+            { t: 'Schulbücher sind immer aktuell, also stimmt die Zahl.', fb: 'Auch Schulbücher haben einen Redaktionsstand.' },
+            { t: 'Ich nehme die Zahl aus einem beliebigen Internetforum.', fb: 'Für Fakten braucht es verlässliche Quellen, etwa offizielle Stellen.' },
+            { t: 'Zahlen sind unwichtig, ich lasse sie weg.', fb: 'Genaue Angaben sind wichtig – man muss sie nur mit Datum verwenden.' }] }],
+        hints: ['Welche Prüffragen kennst du aus der Quellenkritik?', 'Stichworte: Stand, Aktualität, verlässliche Quelle.'],
+        explain: 'Faktenchecks prüfen Herkunft, Datum und Kontext einer Aussage – auch Schulbücher haben einen Stand.' }],
+    learn: 'Bei Aussagen über die EU hilft <b>Quellenkritik</b>: Herkunft, <b>Stand</b>, Kontext und verlässliche Quelle prüfen. Regeln ändern sich – etwa die Stellung des Parlaments oder die Abstimmung im Rat seit <b>Lissabon</b>.'
+  },
+  r3_text: {
+    room: 2, title: 'Arbeitsauftrag: Würde man die EU heute gründen?', where: 'Laptop auf einem Kaffeehaustisch', afb: 'AFB III',
+    intro: 'Auf dem Laptop ist ein Kommentarfeld der Schülerzeitung geöffnet.',
+    stages: [
+      { type: 'write', op: 'Nimm Stellung',
+        prompt: 'Nimm Stellung zur These: „Gäbe es die EU nicht, müsste man sie heute gründen.“ Beziehe dich auf die Situation junger Menschen in Österreich, nutze mindestens zwei Beispiele aus dem Spiel oder dem Schulbuch und setze dich mit mindestens einem Kritikpunkt an der EU auseinander.',
+        min: 450,
+        horizon: ['Klare eigene Position (These)', 'Ursprüngliche Idee: Frieden durch wirtschaftliche Verflechtung (Schuman-Plan)', 'Chancen für junge Menschen: Erasmus+, Bologna-Prozess, Freizügigkeit, Konsumentenschutz, Euro, Schengen', 'Kritik und Probleme: Bürgerferne/Bürokratie, Finanz- und Wirtschaftskrise, Flüchtlings- und Asylpolitik, Brexit, umstrittene Erweiterung', 'Möglichkeiten der Mitwirkung (Wahlen, Bürgerinitiative)', 'Auseinandersetzung mit einem Gegenargument und begründetes Fazit'],
+        hints: ['Stellung nehmen heißt: eine Position beziehen und sie mit Argumenten und Beispielen begründen.', 'Das Schulbuch hat eigene Kapitel zu den Chancen für junge Menschen und zu Kritik und Problemen der EU.'] }],
+    learn: 'Ob man die EU „heute gründen müsste“, ist eine politische Wertungsfrage. Entscheidend ist eine begründete, abgewogene Argumentation.'
+  },
+};
+
+const ORDER = ROOMINFO.flatMap(r => r.puzzles);
+
+const BELEGT = `<p><b>Grundlage:</b> Die Aufgaben sind auf das Schulbuchkapitel zur europäischen Einigung, zu den Organen der EU, zu den Chancen für junge Menschen und zu Kritik und Problemen der EU abgestimmt. Alle Antworten lassen sich mit dem Schulbuch oder mit den Materialien im Spiel finden.</p>
+<p><b>Zusätzliche Materialien im Spiel:</b> der „Brief nach Brüssel“ (sinngemäß und gekürzt wiedergegeben), die zusammengefassten Argumente aus der Debatte von 1994, die Regel zur Sperrminorität und die Bevölkerungsanteile der Abstimmungsmaschine. Diese entsprechen den Zahlen, die der Rat der EU für 2026 festgelegt hat.</p>
+<p><b>Aktualisiert gegenüber dem Schulbuch:</b> Der Schengen-Raum umfasst seit 1. Jänner 2025 29 Staaten (im Buch: 26, Stand 2021).</p>
+<p><b>Erfunden:</b> das Europa-Archiv, die Archivarin L. Hofer, das „Café Europa“, der „Europa-Bote“, die Figuren in den Fallbeispielen, die Sterne als Schlüssel und alle Räume. Der Stimmzettel ist eine Nachbildung.</p>`;
+const SOURCES = [
+  ['Bundeskanzleramt: 30 Jahre Volksabstimmung über den EU-Beitritt Österreichs', 'https://www.bundeskanzleramt.gv.at/themen/europa-aktuell/2024/06/30-jahre-volksabstimmung-uber-den-eu-beitritt-oesterreichs.html'],
+  ['CVCE: Österreichischer Antrag auf Aufnahme in die EWG (14. Juli 1989)', 'https://www.cvce.eu/obj/osterreichischer_antrag_auf_aufnahme_in_die_ewg_14_juli_1989-de-8ede7e56-6922-46c2-99db-dc5da0eb0c22.html'],
+  ['Rat der EU: Qualifizierte Mehrheit', 'https://www.consilium.europa.eu/de/council-eu/voting-system/qualified-majority/'],
+  ['Rat der EU, Dok. 14513/25: Bevölkerungszahlen für Abstimmungen ab 1.1.2026', 'https://data.consilium.europa.eu/doc/document/ST-14513-2025-INIT/en/pdf'],
+  ['Bundeskanzleramt: Schengen-Vollmitgliedschaft für Bulgarien und Rumänien (2025)', 'https://www.bundeskanzleramt.gv.at/themen/europa-aktuell/2025/01/schengen_vollmitgliedschaft_bulgarien_und_rumaenien.html'],
+];
+
+// ===== Räume, Möbel und Beschriftungen =====
+'use strict';
+const S = Scene;
+// lokale Platzierung relativ zu (x,z,ry)
+function at(x, z, ry = 0) {
+  const W = (lx, lz) => [x + lx * Math.cos(ry) + lz * Math.sin(ry), z - lx * Math.sin(ry) + lz * Math.cos(ry)];
+  return {
+    box: (b, w, h, d, lx, ly, lz, o = {}) => { const [X, Z] = W(lx, lz); return b.box(w, h, d, Object.assign({}, o, { x: X, y: ly, z: Z, ry: ry + (o.ry || 0) })); },
+    cyl: (b, r, h, lx, ly, lz, o = {}) => { const [X, Z] = W(lx, lz); return b.cyl(r, h, Object.assign({}, o, { x: X, y: ly, z: Z, ry: ry + (o.ry || 0) })); },
+    plane: (b, w, h, lx, ly, lz, o = {}) => { const [X, Z] = W(lx, lz); return b.plane(w, h, Object.assign({}, o, { x: X, y: ly, z: Z, ry: ry + (o.ry || 0) })); },
+    sphere: (b, r, lx, ly, lz, o = {}) => { const [X, Z] = W(lx, lz); return b.sphere(r, Object.assign({}, o, { x: X, y: ly, z: Z })); },
+    w: W
+  };
+}
+// Interaktionsbox um lokales Zentrum
+function zone(id, label, x, y, z, sx, sy, sz, action) { S.interact(id, [x - sx / 2, y - sy / 2, z - sz / 2], [x + sx / 2, y + sy / 2, z + sz / 2], label, action || (() => Game.open(id))); }
+
+// ---------- Raumhülle ----------
+function shell(W, D, H, o) {
+  roomH = H; Player.bounds = [-W / 2, -D / 2, W / 2, D / 2];
+  S.p(o.floor).box(W, .1, D, { y: -.1, ts: o.fts || 2 });
+  S.p(o.ceil || 'plaster').box(W, .1, D, { y: H, ts: 3, c: o.ceilC || [1, 1, 1] });
+  const wc = o.wallC || [1, 1, 1], wt = o.wts || 1.5;
+  S.p(o.wall).box(W, H, .2, { z: -D / 2 - .1, ts: wt, c: wc });
+  S.p(o.wall).box(W, H, .2, { z: D / 2 + .1, ts: wt, c: wc });
+  S.p(o.wall).box(.2, H, D, { x: -W / 2 - .1, ts: wt, c: wc });
+  S.p(o.wall).box(.2, H, D, { x: W / 2 + .1, ts: wt, c: wc });
+  // Sockelleisten & Deckenleisten
+  const bt = o.base || 'darkwood', bh = o.baseH || .12, bc = o.baseC || [1, 1, 1];
+  S.p(bt).box(W, bh, .04, { z: -D / 2 + .02, c: bc }); S.p(bt).box(W, bh, .04, { z: D / 2 - .02, c: bc });
+  S.p(bt).box(.04, bh, D, { x: -W / 2 + .02, c: bc }); S.p(bt).box(.04, bh, D, { x: W / 2 - .02, c: bc });
+  if (o.crown) { const cc = [.95, .93, .88]; S.p('plaster').box(W, .14, .1, { y: H - .14, z: -D / 2 + .05, c: cc }); S.p('plaster').box(W, .14, .1, { y: H - .14, z: D / 2 - .05, c: cc }); S.p('plaster').box(.1, .14, D, { y: H - .14, x: -W / 2 + .05, c: cc }); S.p('plaster').box(.1, .14, D, { y: H - .14, x: W / 2 - .05, c: cc }); }
+}
+// ---------- Möbel ----------
+function desk(x, z, ry, o = {}) { const a = at(x, z, ry), t = o.tex || 'darkwood', b = S.p(t, o.id), w = o.w || 1.6, d = o.d || .8;
+  a.box(b, w, .05, d, 0, .72, 0); a.box(b, .06, .72, d - .04, -w / 2 + .05, 0, 0); a.box(b, .06, .72, d - .04, w / 2 - .05, 0, 0); a.box(b, w - .1, .5, .03, 0, .2, -d / 2 + .05);
+  if (o.drawers) { a.box(b, .45, .62, d - .06, w / 2 - .32, .08, 0); for (let i = 0; i < 3; i++) a.box(S.p('metal'), .1, .02, .02, w / 2 - .32, .2 + i * .2, d / 2 - .02, { c: [.8, .65, .3] }); }
+  S.solidBox(x, z, w, d, ry); }
+function chair(x, z, ry, o = {}) { const a = at(x, z, ry), b = S.p(o.tex || 'darkwood'), s = S.p(o.seat || 'leather');
+  [[-.2, -.2], [.2, -.2], [-.2, .2], [.2, .2]].forEach(([lx, lz]) => a.box(b, .04, .45, .04, lx, 0, lz));
+  a.box(s, .46, .06, .46, 0, .45, 0); a.box(b, .46, .5, .04, 0, .5, -.22); a.box(s, .38, .34, .03, 0, .58, -.195); }
+function thonet(x, z, ry) { const a = at(x, z, ry), b = S.p('darkwood');
+  for (let k = 0; k < 4; k++) { const ang = k * Math.PI / 2 + Math.PI / 4; a.cyl(b, .018, .46, Math.cos(ang) * .17, 0, Math.sin(ang) * .17, { seg: 6 }); }
+  a.cyl(b, .21, .04, 0, .46, 0, { seg: 18 }); a.cyl(S.p('fabric'), .19, .015, 0, .5, 0, { seg: 18, c: [.55, .12, .14] });
+  a.cyl(b, .015, .48, -.15, .5, -.12, { seg: 6 }); a.cyl(b, .015, .48, .15, .5, -.12, { seg: 6 }); a.box(b, .36, .1, .03, 0, .86, -.15); }
+function shelf(x, z, ry, w, h, o = {}) { const a = at(x, z, ry), b = S.p(o.tex || 'darkwood'), d = .38, n = Math.round(h / .42);
+  a.box(b, w, h, .03, 0, 0, -d / 2 + .015); a.box(b, .04, h, d, -w / 2, 0, 0); a.box(b, .04, h, d, w / 2, 0, 0); a.box(b, w, .04, d, 0, h - .04, 0);
+  for (let i = 0; i < n; i++) { const y = .06 + i * (h - .1) / n; a.box(b, w, .03, d, 0, y, 0); a.plane(S.p(o.fill || 'books'), w - .08, (h - .1) / n - .06, 0, y + .03 + ((h - .1) / n - .06) / 2, .03, { unit: false, ts: 1.1 }); }
+  S.solidBox(x, z, w, d, ry); }
+function cabinet(x, z, ry) { const a = at(x, z, ry), b = S.p('metal'); a.box(b, .5, 1.3, .6, 0, 0, 0, { c: [.55, .6, .55] }); for (let i = 0; i < 4; i++) { a.box(S.p('metal'), .2, .02, .02, 0, .2 + i * .3, .31, { c: [.85, .85, .8] }); a.box(S.p('paper_lbl'), .12, .06, .01, 0, .25 + i * .3, .305); } S.solidBox(x, z, .5, .6, ry); }
+function plant(x, z, s = 1) { const b = S.p('leaves'); S.p('stone').cyl(.18 * s, .4 * s, { x, z, r2: .22 * s, c: [.75, .45, .35] }); b.sphere(.32 * s, { x, y: .75 * s, z }); b.sphere(.24 * s, { x: x + .15 * s, y: .95 * s, z: z - .05 }); b.sphere(.22 * s, { x: x - .12 * s, y: 1.05 * s, z: z + .08 }); S.solid(x - .25, z - .25, x + .25, z + .25); }
+function lamp(x, y, z, warm = true) { const c = warm ? [1, .85, .6] : [.9, .95, 1]; S.p('metal').cyl(.01, .5, { x, y: y - .5, z, seg: 6, c: [.3, .3, .3] }); S.p('white', null, { e: 1 }).sphere(.13, { x, y: y - .58, z, c }); S.p('metal').cyl(.25, .16, { x, y: y - .52, z, r2: .1, open: true, c: [.75, .6, .3] }); }
+function chandelier(x, y, z) { const g = S.p('metal'); g.cyl(.012, .6, { x, y: y - .6, z, seg: 6, c: [.7, .55, .25] }); g.cyl(.35, .03, { x, y: y - .7, z, seg: 20, c: [.75, .6, .3] });
+  for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2, px = x + Math.cos(a) * .35, pz = z + Math.sin(a) * .35; g.cyl(.025, .12, { x: px, y: y - .68, z: pz, seg: 8, c: [.95, .92, .85] }); S.p('white', null, { e: 1 }).sphere(.04, { x: px, y: y - .52, z: pz, sy: 1.6, c: [1, .85, .5] }); } }
+function windowAt(x, z, ry, w = 1.4, h = 1.8, y = .9) { const a = at(x, z, ry), f = S.p('white'); a.plane(S.p('sky', null, { e: .85 }), w, h, 0, y + h / 2, .02); const c = [.95, .95, .92];
+  a.box(f, w + .16, .08, .1, 0, y - .08, .02, { c }); a.box(f, w + .16, .08, .1, 0, y + h, .02, { c }); a.box(f, .08, h, .1, -w / 2 - .04, y, .02, { c }); a.box(f, .08, h, .1, w / 2 + .04, y, .02, { c }); a.box(f, .04, h, .06, 0, y, .03, { c }); a.box(f, w, .04, .06, 0, y + h * .62, .03, { c });
+  a.box(f, w + .3, .04, .22, 0, y - .1, .08, { c }); }
+function doorAt(x, z, ry, id, label, o = {}) { const a = at(x, z, ry), f = S.p(o.frame || 'darkwood'), d = S.p(o.tex || 'darkwood', id);
+  a.box(f, .1, 2.3, .14, -.6, 0, .02); a.box(f, .1, 2.3, .14, .6, 0, .02); a.box(f, 1.3, .12, .14, 0, 2.3, .02);
+  a.box(d, 1.1, 2.28, .06, 0, 0, .02); a.box(d, .8, .9, .02, 0, 1.25, .06, { c: [.85, .85, .85] }); a.box(d, .8, .9, .02, 0, .18, .06, { c: [.85, .85, .85] });
+  a.box(S.p('metal', id), .14, .03, .05, .4, 1.05, .09, { c: [.85, .7, .3] });
+  // Statuslampe
+  const lb = new Builder(); const [lx, lz] = a.w(0, .1); lb.sphere(.06, { x: lx, y: 2.55, z: lz }); const L = Scene.dynamic(lb, 'white', { e: 1, tint: [1, .15, .1] });
+  const [cx, cz] = a.w(0, .1); const hw = Math.abs(Math.cos(ry)) > .5 ? [1.2, .4] : [.4, 1.2]; zone(id, label, cx, 1.15, cz, hw[0], 2.3, hw[1], o.action);
+  return L; }
+function flagPole(x, z, texName, dir = 1) { S.p('metal').cyl(.025, 2.4, { x, z, seg: 8, c: [.8, .7, .4] }); S.p('metal').sphere(.05, { x, y: 2.45, z, c: [.85, .7, .3] }); S.p('darkwood').cyl(.18, .06, { x, z, r2: .14 }); S.p(texName).box(.9, .6, .015, { x: x + dir * .47, y: 1.75, z, unit: true }); S.solid(x - .2, z - .2, x + .2, z + .2); }
+function rug(x, z, w, d, t) { S.p(t).box(w, .012, d, { x, z, unit: true }); }
+
+// ---------- Beschriftungs-Texturen ----------
+const FONT = '"Georgia", "Times New Roman", serif', SANS = '"Segoe UI", system-ui, sans-serif';
+function mkTextures() {
+  textTex('tx_paperlbl', 64, 32, (x, w, h) => { paperBg(x, w, h, '#f4f0e4'); });
+  TEX.paper_lbl = TEX.tx_paperlbl;
+  textTex('tx_timeline', 1024, 320, (x, w, h) => { paperBg(x, w, h, '#e9dfc4'); x.fillStyle = '#3a2a1a'; x.font = `bold 34px ${FONT}`; x.textAlign = 'center'; x.fillText('Vom Schuman-Plan zum EU-Beitritt', w / 2, 52); x.font = `italic 22px ${FONT}`; x.fillText('– die Karten sind durcheinandergeraten –', w / 2, 84);
+    x.strokeStyle = '#6b1e1e'; x.lineWidth = 6; x.beginPath(); x.moveTo(60, 200); x.lineTo(w - 60, 200); x.stroke(); for (let i = 0; i < 9; i++) { const px = 80 + i * 108; x.fillStyle = '#6b1e1e'; x.beginPath(); x.arc(px, 200, 12, 0, 7); x.fill(); x.fillStyle = '#f6f0dd'; x.fillRect(px - 48, 225, 96, 66); x.strokeStyle = '#8a7a5a'; x.lineWidth = 2; x.strokeRect(px - 48, 225, 96, 66); x.fillStyle = '#3a2a1a'; x.font = `bold 30px ${FONT}`; x.fillText('?', px, 268); x.fillStyle = '#efe5c8'; x.fillRect(px - 46, 120, 92, 50); x.strokeRect(px - 46, 120, 92, 50); x.fillStyle = '#3a2a1a'; x.font = `bold 26px ${FONT}`; x.fillText('19??', px, 155); } });
+  textTex('tx_letter', 256, 360, (x, w, h) => { paperBg(x, w, h, '#f6f1e2'); x.fillStyle = '#c8102e'; x.fillRect(110, 20, 36, 8); x.fillStyle = '#fff'; x.fillRect(110, 28, 36, 8); x.fillStyle = '#c8102e'; x.fillRect(110, 36, 36, 8); x.fillStyle = '#222'; x.textAlign = 'center'; x.font = `bold 12px ${FONT}`; x.fillText('REPUBLIK ÖSTERREICH', w / 2, 62); x.font = `10px ${FONT}`; x.fillText('Der Bundesminister für', w / 2, 76); x.fillText('auswärtige Angelegenheiten', w / 2, 88); x.textAlign = 'left'; x.fillText('Wien, im Juli 1989', 150, 112); x.fillText('Herr Präsident!', 24, 140); x.fillStyle = '#555'; for (let i = 0; i < 12; i++) x.fillRect(24, 156 + i * 12, 200 - (i % 4) * 18, 2); x.fillStyle = '#222'; x.font = `italic 16px ${FONT}`; x.fillText('Al. Mock', 140, 330); });
+  textTex('tx_ballot', 512, 700, (x, w, h) => { paperBg(x, w, h, '#fbf8ef'); x.fillStyle = '#c8102e'; x.fillRect(0, 0, w, 40); x.fillStyle = '#fff'; x.fillRect(0, 40, w, 40); x.fillStyle = '#c8102e'; x.fillRect(0, 80, w, 40); x.fillStyle = '#111'; x.textAlign = 'center'; x.font = `bold 40px ${SANS}`; x.fillText('VOLKSABSTIMMUNG', w / 2, 180); x.font = `bold 34px ${SANS}`; x.fillText('12. Juni 1994', w / 2, 228);
+    x.font = `24px ${SANS}`; wrap(x, 'Abgestimmt wird über das Bundesverfassungsgesetz über den Beitritt Österreichs zur Europäischen Union.', w / 2, 300, 420, 32);
+    x.strokeStyle = '#111'; x.lineWidth = 4; x.strokeRect(120, 470, 60, 60); x.strokeRect(330, 470, 60, 60); x.font = `bold 34px ${SANS}`; x.fillText('JA', 150, 580); x.fillText('NEIN', 360, 580); x.font = `italic 18px ${SANS}`; x.fillText('Amtliche Bekanntmachung (Nachbildung)', w / 2, 660); });
+  textTex('tx_argpro', 400, 560, (x, w, h) => { x.fillStyle = '#f2efe6'; x.fillRect(0, 0, w, h); x.fillStyle = '#1f3f8f'; x.fillRect(0, 0, w, 120); x.fillStyle = '#fff'; x.textAlign = 'center'; x.font = `bold 34px ${SANS}`; x.fillText('ARGUMENTE', w / 2, 55); x.font = `24px ${SANS}`; x.fillText('Diskussionsabend 1994', w / 2, 95); x.fillStyle = '#222'; x.font = `22px ${SANS}`; x.textAlign = 'left'; ['• Binnenmarkt?', '• Neutralität?', '• Transitverkehr?', '• Mitbestimmung?', '• Landwirtschaft?', '• Souveränität?'].forEach((t, i) => x.fillText(t, 40, 180 + i * 56)); x.font = `italic 18px ${SANS}`; x.textAlign = 'center'; x.fillText('Pro und Contra – bilde dir ein Urteil!', w / 2, 530); });
+  textTex('tx_note', 400, 300, (x, w, h) => { paperBg(x, w, h, '#fff7d6'); x.fillStyle = '#333'; x.font = `bold 28px ${FONT}`; x.textAlign = 'center'; x.fillText('Willkommen im', w / 2, 60); x.fillText('Europa-Archiv', w / 2, 96); x.font = `20px ${FONT}`; wrap(x, 'Die Tür öffnet sich erst, wenn alle Sterne dieses Raumes leuchten. Viel Erfolg! – L. Hofer, Archivarin', w / 2, 150, 340, 28); });
+  textTex('tx_sign1', 512, 96, (x, w, h) => { x.fillStyle = '#1b1b1b'; x.fillRect(0, 0, w, h); x.fillStyle = '#d4b46a'; x.font = `bold 34px ${FONT}`; x.textAlign = 'center'; x.fillText('ARCHIV · WIEN 1945–1995', w / 2, 60); });
+  textTex('tx_sign2', 512, 96, (x, w, h) => { x.fillStyle = '#003399'; x.fillRect(0, 0, w, h); x.fillStyle = '#ffcc00'; x.font = `bold 32px ${SANS}`; x.textAlign = 'center'; x.fillText('BRÜSSEL · DIE INSTITUTIONEN', w / 2, 60); });
+  textTex('tx_sign3', 512, 96, (x, w, h) => { x.fillStyle = '#2a1a12'; x.fillRect(0, 0, w, h); x.fillStyle = '#e8d3a0'; x.font = `italic bold 36px ${FONT}`; x.textAlign = 'center'; x.fillText('Café Europa · seit 1995', w / 2, 60); });
+  textTex('tx_organi', 1024, 512, (x, w, h) => { x.fillStyle = '#f4f6fb'; x.fillRect(0, 0, w, h); x.fillStyle = '#003399'; x.fillRect(0, 0, w, 80); x.fillStyle = '#fff'; x.font = `bold 38px ${SANS}`; x.textAlign = 'center'; x.fillText('Wer macht was in der EU?', w / 2, 54);
+    for (let i = 0; i < 6; i++) { const cx = 100 + (i % 3) * 330, cy = 120 + Math.floor(i / 3) * 190; x.fillStyle = '#fff'; x.fillRect(cx, cy, 290, 160); x.strokeStyle = '#003399'; x.lineWidth = 4; x.setLineDash([12, 8]); x.strokeRect(cx, cy, 290, 160); x.setLineDash([]); x.fillStyle = '#99a6c9'; x.font = `bold 60px ${SANS}`; x.fillText('?', cx + 145, cy + 102); } });
+  textTex('tx_council', 1024, 512, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#0b2a6b'); g.addColorStop(1, '#071a44'); x.fillStyle = g; x.fillRect(0, 0, w, h); x.fillStyle = '#ffcc00'; x.font = `bold 42px ${SANS}`; x.textAlign = 'center'; x.fillText('RAT DER EU – ABSTIMMUNG', w / 2, 70);
+    const r = rng(4); for (let i = 0; i < 27; i++) { const cx = 90 + (i % 9) * 105, cy = 140 + Math.floor(i / 9) * 95; x.fillStyle = r() > .3 ? '#1f8f4f' : '#8f1f2f'; x.fillRect(cx - 40, cy - 30, 80, 60); x.fillStyle = '#fff'; x.font = `bold 22px ${SANS}`; x.fillText(Object.keys(POP)[i], cx, cy + 8); }
+    x.fillStyle = '#cfd8ff'; x.font = `28px ${SANS}`; x.fillText('55 % der Staaten  ·  65 % der Bevölkerung', w / 2, 470); });
+  textTex('tx_folder', 300, 400, (x, w, h) => { x.fillStyle = '#2b4a8a'; x.fillRect(0, 0, w, h); x.fillStyle = '#ffcc00'; for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; star(x, w / 2 + Math.cos(a) * 60, 130 + Math.sin(a) * 60, 10); } x.fillStyle = '#fff'; x.font = `bold 24px ${SANS}`; x.textAlign = 'center'; x.fillText('VORSCHLAG', w / 2, 260); x.font = `18px ${SANS}`; x.fillText('Verordnung des Europäischen', w / 2, 295); x.fillText('Parlaments und des Rates', w / 2, 320); x.fillText('COM(2026) ???', w / 2, 360); });
+  textTex('tx_monitor', 512, 320, (x, w, h) => { x.fillStyle = '#10213f'; x.fillRect(0, 0, w, h); x.fillStyle = '#7fb2ff'; x.font = `bold 28px ${SANS}`; x.textAlign = 'left'; x.fillText('Bürgerforum · Stellungnahme', 24, 50); x.fillStyle = '#c9d6ee'; x.font = `20px ${SANS}`; for (let i = 0; i < 7; i++) x.fillRect(24, 90 + i * 28, 420 - (i % 3) * 70, 6); x.fillStyle = '#ffcc00'; x.fillRect(24, 280, 120, 6); });
+  textTex('tx_laptop', 512, 320, (x, w, h) => { x.fillStyle = '#f4f4f4'; x.fillRect(0, 0, w, h); x.fillStyle = '#003399'; x.fillRect(0, 0, w, 50); x.fillStyle = '#fff'; x.font = `bold 24px ${SANS}`; x.fillText('Kommentar schreiben …', 20, 34); x.fillStyle = '#bbb'; for (let i = 0; i < 6; i++) x.fillRect(20, 80 + i * 30, 440 - (i % 2) * 80, 8); });
+  textTex('tx_news', 512, 640, (x, w, h) => { paperBg(x, w, h, '#efece3'); x.fillStyle = '#111'; x.textAlign = 'center'; x.font = `bold 46px ${FONT}`; x.fillText('Der Europa-Bote', w / 2, 60); x.fillRect(20, 76, w - 40, 3); x.font = `bold 36px ${FONT}`; wrap(x, 'MYTHOS ODER FAKT?', w / 2, 140, 460, 40); x.font = `24px ${FONT}`; wrap(x, 'Was stimmt an den Schlagzeilen über „Brüssel“? Prüfe die Behauptungen!', w / 2, 200, 440, 30);
+    x.fillStyle = '#666'; for (let c = 0; c < 2; c++) for (let i = 0; i < 12; i++) x.fillRect(30 + c * 240, 300 + i * 24, 210 - (i % 5) * 12, 4); });
+  textTex('tx_pin', 512, 384, (x, w, h) => { const r = rng(12); x.fillStyle = '#b48a5a'; x.fillRect(0, 0, w, h); for (let i = 0; i < 4000; i++) { x.fillStyle = `rgba(80,50,20,${r() * .2})`; x.fillRect(r() * w, r() * h, 2, 2); }
+    const notes = [['Semester in Bologna?', '#fff59a'], ['Wählen in Salzburg?', '#c9f0ff'], ['Krank im Urlaub?', '#ffd1dc'], ['Bürgerinitiative?', '#d9ffc9'], ['Arbeiten in Linz?', '#ffe2b8'], ['Wer setzt EU-Recht durch?', '#e6d4ff']];
+    notes.forEach(([t, c], i) => { const px = 30 + (i % 3) * 160, py = 30 + Math.floor(i / 3) * 170; x.save(); x.translate(px + 70, py + 70); x.rotate((r() - .5) * .15); x.fillStyle = c; x.fillRect(-70, -70, 140, 140); x.fillStyle = '#222'; x.font = `bold 20px ${SANS}`; x.textAlign = 'center'; wrap(x, t, 0, -10, 120, 24); x.fillStyle = '#c0392b'; x.beginPath(); x.arc(0, -60, 7, 0, 7); x.fill(); x.restore(); }); });
+  textTex('tx_menu', 384, 512, (x, w, h) => { x.fillStyle = '#1d2620'; x.fillRect(0, 0, w, h); x.fillStyle = '#eee'; x.textAlign = 'center'; x.font = `italic bold 36px ${FONT}`; x.fillText('Karte', w / 2, 60); x.font = `22px ${FONT}`; ['Wiener Melange', 'Einspänner', 'Verlängerter', 'Apfelstrudel', 'Sachertorte', 'Kaiserschmarrn'].forEach((t, i) => { x.textAlign = 'left'; x.fillText(t, 30, 130 + i * 52); x.textAlign = 'right'; x.fillText((3.9 + i * .6).toFixed(2).replace('.', ',') + ' €', w - 30, 130 + i * 52); }); });
+  textTex('tx_register', 256, 160, (x, w, h) => { x.fillStyle = '#0d2c1a'; x.fillRect(0, 0, w, h); x.fillStyle = '#6dff9c'; x.font = `bold 30px monospace`; x.fillText('4 FREIHEITEN', 14, 60); x.font = `22px monospace`; x.fillText('Bon: ? ? ? ?', 14, 110); });
+  textTex('tx_starsign', 512, 96, (x, w, h) => { x.fillStyle = '#003399'; x.fillRect(0, 0, w, h); x.fillStyle = '#ffcc00'; x.font = `bold 30px ${SANS}`; x.textAlign = 'center'; x.fillText('AUSGANG – 12 STERNE NÖTIG', w / 2, 60); });
+}
+
+// ---------- RAUM 1: Archiv in Wien ----------
+function buildRoom1() {
+  shell(10, 8, 3.4, { floor: 'parquet', wall: 'stripes', wts: 1.2, crown: true });
+  rug(0, .3, 4.4, 3.2, 'carpetRed');
+  // Zeitleiste (linke Wand)
+  const tl = at(-4.98, 0, Math.PI / 2); tl.box(S.p('darkwood', 'r1_zeit'), 4.7, 1.6, .06, 0, .85, 0); tl.plane(S.p('tx_timeline', 'r1_zeit'), 4.5, 1.4, 0, 1.65, .045);
+  zone('r1_zeit', 'Zeitleiste untersuchen', -4.75, 1.65, 0, .5, 1.6, 4.7);
+  // Großer Schreibtisch mit Brief
+  desk(0, -1.6, 0, { w: 1.9, d: .9, drawers: true, id: 'r1_brief' }); chair(0, -2.35, 0);
+  S.p('tx_letter', 'r1_brief').plane(.32, .45, { x: .1, y: .775, z: -1.5, rx: -Math.PI / 2, ry: .15 });
+  S.p('leather', 'r1_brief').box(.6, .01, .42, { x: -.45, y: .77, z: -1.55, c: [.3, .45, .3] });
+  S.p('metal').cyl(.08, .02, { x: .75, y: .77, z: -1.85, c: [.2, .2, .2] }); S.p('metal').cyl(.012, .4, { x: .75, y: .79, z: -1.85, c: [.75, .6, .3] }); S.p('white', null, { e: .9 }).cyl(.14, .12, { x: .75, y: 1.1, z: -1.85, r2: .06, c: [.3, .7, .4] });
+  zone('r1_brief', 'Brief auf dem Schreibtisch lesen', 0, .9, -1.6, 1.9, .5, .9);
+  // Volksabstimmungs-Ecke (rechte Wand)
+  const vw = at(4.98, 1.2, -Math.PI / 2); vw.plane(S.p('tx_ballot', 'r1_volk'), .9, 1.23, -.6, 1.6, .03); vw.plane(S.p('tx_argpro', 'r1_volk'), .8, 1.12, .55, 1.6, .03);
+  desk(4.2, 1.2, -Math.PI / 2, { w: 1.4, d: .7, tex: 'wood' });
+  const urn = S.p('wood', 'r1_volk'); urn.box(.5, .45, .4, { x: 4.2, y: .77, z: 1.0, c: [.9, .8, .7] }); S.p('metal', 'r1_volk').box(.25, .01, .03, { x: 4.2, y: 1.221, z: 1.0, c: [.1, .1, .1] }); S.p('atflag', 'r1_volk').box(.502, .12, .402, { x: 4.2, y: .95, z: 1.0, unit: true });
+  S.p('tx_ballot', 'r1_volk').plane(.2, .27, { x: 4.15, y: .776, z: 1.6, rx: -Math.PI / 2, ry: .4 });
+  zone('r1_volk', 'Volksabstimmung 1994 untersuchen', 4.4, 1.3, 1.2, 1.2, 1.6, 2.0);
+  // Schreibmaschinen-Tisch (Arbeitsauftrag)
+  desk(-4.25, 2.7, Math.PI / 2, { w: 1.2, d: .7, tex: 'wood' }); chair(-3.6, 2.7, -Math.PI / 2);
+  const tw = S.p('metal', 'r1_text'); tw.box(.42, .12, .32, { x: -4.3, y: .77, z: 2.7, c: [.15, .15, .17] }); tw.box(.36, .1, .1, { x: -4.4, y: .89, z: 2.7, ry: Math.PI / 2, c: [.2, .2, .22] }); tw.cyl(.03, .4, { x: -4.38, y: .95, z: 2.5, c: [.1, .1, .1] });
+  S.p('fabric', 'r1_text').box(.01, .26, .2, { x: -4.45, y: .95, z: 2.7, c: [1, 1, .95] });
+  zone('r1_text', 'Arbeitsauftrag an der Schreibmaschine', -4.25, .95, 2.7, .8, .6, 1.2);
+  // Regale & Aktenschränke (hinten)
+  shelf(-3.6, -3.78, 0, 2.2, 2.4); shelf(-1.3, -3.78, 0, 2.0, 2.4, { fill: 'files' }); cabinet(1.2, -3.65, 0); cabinet(1.75, -3.65, 0);
+  // Tür
+  const L1 = doorAt(3.4, -3.98, 0, 'door1', 'Tür nach Brüssel');
+  S.p('tx_sign1').plane(2.6, .48, { x: 0, y: 2.95, z: -3.97 });
+  windowAt(4.98, -1.8, -Math.PI / 2); windowAt(-4.98, -3.35, Math.PI / 2, .8, 1.6, 1.0);
+  flagPole(2.3, -3.4, 'atflag'); plant(4.4, -3.4); plant(-4.4, 3.5, .9);
+  // Notiz der Archivarin
+  S.p('darkwood', 'r1_note').cyl(.03, 1.0, { x: 1.6, z: 2.6, seg: 8 }); S.p('darkwood', 'r1_note').box(.5, .03, .4, { x: 1.6, y: 1.0, z: 2.6, rx: -.4 }); S.p('tx_note', 'r1_note').plane(.44, .33, { x: 1.6, y: 1.06, z: 2.62, rx: -Math.PI / 2 + .4 + Math.PI / 2 - Math.PI / 2, ry: 0 });
+  zone('r1_note', 'Notiz der Archivarin', 1.6, .9, 2.6, .6, 1.0, .6, () => Game.note()); S.solid(1.4, 2.4, 1.8, 2.8);
+  chandelier(-2, 3.4, 0); chandelier(2, 3.4, 0);
+  S.amb = [.30, .28, .27];
+  S.light(-2, 2.6, 0, [1.4, 1.15, .8], 7.5); S.light(2, 2.6, 0, [1.4, 1.15, .8], 7.5); S.light(4.3, 2.0, -1.8, [.6, .7, .9], 5); S.light(.75, 1.2, -1.85, [.8, .7, .5], 2.5); S.light(-4, 2.2, 2.4, [.6, .5, .4], 4); S.light(0, 2.5, 3.5, [.5, .45, .4], 5);
+  return { start: [0, 2.9, 0], doors: { door1: L1 } };
+}
+
+// ---------- RAUM 2: Brüssel ----------
+function buildRoom2() {
+  shell(12, 10, 4, { floor: 'stone', fts: 2.5, wall: 'plaster', wallC: [.93, .95, 1], wts: 3, base: 'metal', baseC: [.5, .55, .65], baseH: .1 });
+  S.p('carpetBlue').cyl(3.4, .012, { x: 0, z: -.5, seg: 40, ts: 2 });
+  // Runder Ratstisch + Bildschirm
+  const T = S.p('lightwood', 'r2_qmv'); T.cyl(2.0, .06, { x: 0, y: .72, z: -.5, seg: 40, ts: 1.5 }); S.p('carpetBlue').cyl(1.2, .062, { x: 0, y: .721, z: -.5, seg: 40, c: [.6, .7, 1] });
+  S.p('metal').cyl(.5, .72, { x: 0, z: -.5, r2: .35, seg: 20, c: [.5, .52, .56] });
+  for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2; const cx = Math.cos(a) * 2.45, cz = -.5 + Math.sin(a) * 2.45; chair(cx, cz, -a - Math.PI / 2, { tex: 'metal', seat: 'carpetBlue' }); S.p('metal').cyl(.008, .25, { x: Math.cos(a) * 1.75, y: .78, z: -.5 + Math.sin(a) * 1.75, seg: 5, c: [.2, .2, .2] }); S.p('white', null, { e: .8 }).sphere(.02, { x: Math.cos(a) * 1.75, y: 1.04, z: -.5 + Math.sin(a) * 1.75, c: [1, .3, .2] }); }
+  S.solid(-2.05, -2.55, 2.05, 1.55);
+  S.p('metal', 'r2_qmv').box(4.4, 2.3, .1, { x: 0, y: 1.2, z: -4.95, c: [.15, .15, .18] }); S.p('tx_council', 'r2_qmv', { e: .9 }).plane(4.2, 2.1, { x: 0, y: 2.35, z: -4.89 });
+  zone('r2_qmv', 'Abstimmung im Rat der EU', 0, .9, -.5, 4.2, .5, 4.2); zone('r2_qmv', 'Abstimmung im Rat der EU', 0, 2.35, -4.9, 4.4, 2.3, .3);
+  // Organigramm (linke Wand)
+  const og = at(-5.98, -.5, Math.PI / 2); og.box(S.p('metal', 'r2_inst'), 4.3, 2.2, .05, 0, .95, 0, { c: [.3, .35, .5] }); og.plane(S.p('tx_organi', 'r2_inst'), 4.1, 2.05, 0, 2.05, .04);
+  zone('r2_inst', 'Organigramm: Wer macht was?', -5.8, 2.05, -.5, .4, 2.2, 4.3);
+  // Rednerpult mit Gesetzesmappe (rechts)
+  const lp = at(4.6, .8, -Math.PI / 2); const lb = S.p('lightwood', 'r2_gesetz'); lp.box(lb, .7, 1.05, .5, 0, 0, 0); lp.box(lb, .8, .05, .6, 0, 1.08, -.05, { rx: .25 }); lp.box(S.p('carpetBlue', 'r2_gesetz'), .5, .5, .01, 0, .45, .26, { c: [.3, .4, 1] });
+  S.p('tx_folder', 'r2_gesetz').plane(.3, .4, { x: 4.58, y: 1.16, z: .8, rx: -Math.PI / 2 + .25, ry: -Math.PI / 2 });
+  S.solidBox(4.6, .8, .7, .6); zone('r2_gesetz', 'Gesetzesmappe am Rednerpult', 4.6, .8, .8, .8, 1.6, .9);
+  for (let i = 0; i < 5; i++) flagPole(5.5, -3.2 + i * .75, 'euflag', -1);
+  // Terminal (Arbeitsauftrag)
+  desk(-4.6, 3.6, Math.PI / 2, { w: 1.4, d: .7, tex: 'lightwood' }); chair(-3.95, 3.6, -Math.PI / 2, { tex: 'metal', seat: 'carpetBlue' });
+  const mo = S.p('metal', 'r2_text'); mo.box(.25, .03, .2, { x: -4.75, y: .77, z: 3.6, c: [.2, .2, .2] }); mo.box(.04, .3, .04, { x: -4.75, y: .78, z: 3.6, c: [.2, .2, .2] }); mo.box(.04, .42, .7, { x: -4.75, y: 1.0, z: 3.6, c: [.1, .1, .12] }); S.p('tx_monitor', 'r2_text', { e: .9 }).plane(.64, .38, { x: -4.72, y: 1.21, z: 3.6, ry: Math.PI / 2 });
+  zone('r2_text', 'Arbeitsauftrag am Terminal', -4.6, 1.0, 3.6, .8, .8, 1.4);
+  // Tür + Dekor
+  const L2 = doorAt(4.2, -4.98, 0, 'door2', 'Tür ins Café Europa', { tex: 'lightwood', frame: 'metal' });
+  S.p('tx_sign2').plane(2.6, .49, { x: -4.1, y: 3.3, z: -4.97 });
+  S.p('euflag').plane(1.5, 1.05, { x: -4.1, y: 2.0, z: -4.96, unit: true });
+  windowAt(-5.98, 3.0, Math.PI / 2, 1.2, 2.4, .5) ; windowAt(5.98, 2.6, -Math.PI / 2, 1.2, 2.4, .5);
+  plant(-5.4, -4.4, 1.2); plant(5.4, 4.4, 1.2); plant(-2.2, 4.4, 1.0);
+  for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) S.p('white', null, { e: 1 }).box(1.6, .03, .6, { x: -3.5 + i * 3.5, y: 3.96, z: -2.5 + j * 4, c: [.95, .97, 1] });
+  S.amb = [.38, .40, .45];
+  S.light(-3.5, 3.5, -2.5, [1.1, 1.15, 1.25], 8); S.light(3.5, 3.5, -2.5, [1.1, 1.15, 1.25], 8); S.light(0, 3.5, 1.5, [1.1, 1.15, 1.25], 8); S.light(-3.5, 3.5, 2.5, [.8, .85, .95], 7); S.light(3.5, 3.5, 2.5, [.8, .85, .95], 7); S.light(0, 2.4, -4.2, [.3, .4, .9], 4);
+  return { start: [0, 4.0, 0], doors: { door2: L2 } };
+}
+
+// ---------- RAUM 3: Café Europa ----------
+let starMeshes = [];
+function buildRoom3() {
+  shell(10, 8, 3.6, { floor: 'parquet', wall: 'wallpaper', wts: .9, crown: true });
+  // Holzvertäfelung
+  [[0, -3.97, 10, 0], [0, 3.97, 10, 0], [-4.97, 0, 8, 1], [4.97, 0, 8, 1]].forEach(([x, z, l, r]) => { S.p('darkwood').box(r ? .05 : l, 1.1, r ? l : .05, { x, z, ts: 1.2 }); S.p('darkwood').box(r ? .08 : l, .05, r ? l : .08, { x, y: 1.1, z, c: [.8, .8, .8] }); });
+  // Theke mit Kassa
+  const bar = S.p('darkwood'); bar.box(.7, 1.05, 3.6, { x: 4.0, z: -.6, ts: 1 }); S.p('marble').box(.85, .05, 3.7, { x: 3.98, y: 1.05, z: -.6, ts: 1.2 });
+  S.solid(3.55, -2.45, 4.95, 1.25);
+  const kas = S.p('metal', 'r3_frei'); kas.box(.4, .12, .35, { x: 3.85, y: 1.1, z: .4, c: [.2, .2, .22] }); kas.box(.35, .22, .05, { x: 3.85, y: 1.22, z: .3, ry: 0, rx: -.3, c: [.15, .15, .17] }); S.p('tx_register', 'r3_frei', { e: .9 }).plane(.3, .19, { x: 3.65, y: 1.33, z: .4, ry: -Math.PI / 2 });
+  zone('r3_frei', 'Kassa: Die vier Grundfreiheiten', 3.9, 1.2, .4, .8, .6, .8);
+  S.p('metal').box(.45, .45, .4, { x: 3.95, y: 1.1, z: -1.6, c: [.75, .75, .78] }); S.p('metal').cyl(.03, .1, { x: 3.75, y: 1.3, z: -1.6, c: [.2, .2, .2] });
+  S.p('metal').box(.5, .02, .6, { x: 3.95, y: 1.1, z: -.5, c: [.9, .9, .92] }); S.p('white').cyl(.2, .01, { x: 3.95, y: 1.12, z: -.5, c: [.95, .95, .95] }); S.p('leaves').sphere(.1, { x: 3.95, y: 1.2, z: -.4, c: [1.6, .9, .6] }); S.p('leaves').sphere(.1, { x: 3.95, y: 1.2, z: -.65, c: [.6, .35, .25] });
+  S.p('tx_menu').plane(.75, 1.0, { x: 4.96, y: 2.0, z: -.6, ry: -Math.PI / 2 });
+  // Zeitungsständer
+  const nr = at(-4.75, -.3, Math.PI / 2); const nb = S.p('darkwood', 'r3_mythos'); nr.box(nb, 1.2, 1.5, .25, 0, 0, 0);
+  for (let i = 0; i < 3; i++) nr.plane(S.p('tx_news', 'r3_mythos'), .36, .45, -.38 + i * .38, 1.15, .14, { rx: -.15 });
+  for (let i = 0; i < 3; i++) nr.plane(S.p('tx_news', 'r3_mythos'), .36, .45, -.38 + i * .38, .6, .14, { rx: -.15 });
+  S.solidBox(-4.75, -.3, 1.2, .3, Math.PI / 2); zone('r3_mythos', 'Zeitungen: Mythos oder Fakt?', -4.7, 1.0, -.3, .5, 1.4, 1.3);
+  // Pinnwand
+  const pw = at(-2.4, -3.97, 0); pw.box(S.p('darkwood', 'r3_faelle'), 2.0, 1.55, .05, 0, 1.25, 0); pw.plane(S.p('tx_pin', 'r3_faelle'), 1.9, 1.43, 0, 2.02, .035);
+  zone('r3_faelle', 'Pinnwand: Fälle aus dem EU-Alltag', -2.4, 2.0, -3.85, 2.0, 1.6, .4);
+  // Marmortische & Stühle
+  const tables = [[-1.6, 1.6], [1.0, .6], [-1.8, -1.4], [1.4, 2.8]];
+  tables.forEach(([x, z], i) => { const id = i === 1 ? 'r3_text' : null; S.p('metal').cyl(.04, .72, { x, z, seg: 8, c: [.25, .2, .15] }); S.p('metal').cyl(.25, .03, { x, z, seg: 16, c: [.25, .2, .15] }); S.p('marble', id).cyl(.4, .04, { x, y: .72, z, seg: 24, ts: .8 }); S.solid(x - .4, z - .4, x + .4, z + .4);
+    thonet(x - .65, z, Math.PI / 2); thonet(x + .65, z, -Math.PI / 2);
+    S.p('white').cyl(.05, .07, { x: x + .15, y: .76, z: z + .1, r2: .06, c: [.95, .95, .95] }); S.p('white').cyl(.08, .01, { x: x + .15, y: .76, z: z + .1, c: [.95, .95, .95] }); });
+  const lt = S.p('metal', 'r3_text'); lt.box(.4, .015, .28, { x: 1.0, y: .76, z: .55, c: [.6, .62, .66] }); lt.box(.4, .26, .01, { x: 1.0, y: .775, z: .42, rx: -.2, c: [.3, .3, .32] }); S.p('tx_laptop', 'r3_text', { e: .9 }).plane(.37, .23, { x: 1.0, y: .9, z: .44, rx: -.2 });
+  zone('r3_text', 'Laptop: Stellungnahme schreiben', 1.0, .85, .6, .9, .4, .9);
+  // Ausgangstür + Sternenflagge
+  const L3 = doorAt(2.4, -3.98, 0, 'exit', 'Ausgang', { tex: 'darkwood' });
+  S.p('euflag').plane(1.5, 1.5, { x: .4, y: 2.3, z: -3.96, unit: true, c: [.35, .35, .35] }); S.p('tx_starsign').plane(1.6, .3, { x: .4, y: 1.3, z: -3.95 });
+  starMeshes = []; for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; const b = new Builder(); b.sphere(.055, { x: .4 + Math.sin(a) * .45, y: 2.3 + Math.cos(a) * .45, z: -3.92, sy: 1 }); starMeshes.push(Scene.dynamic(b, 'white', { e: 1, tint: [.25, .22, .1] })); }
+  S.p('tx_sign3').plane(2.6, .48, { x: 0, y: 3.15, z: 3.97, ry: Math.PI });
+  windowAt(-4.98, 2.4, Math.PI / 2, 1.3, 1.9, .95); windowAt(0, 3.98, Math.PI, 1.4, 1.9, .95);
+  plant(-4.4, -3.4, 1.1); plant(4.4, 3.4, 1.0);
+  chandelier(-1.5, 3.6, .5); chandelier(1.8, 3.6, -1);
+  S.amb = [.30, .26, .24];
+  S.light(-1.5, 2.8, .5, [1.5, 1.15, .75], 7); S.light(1.8, 2.8, -1, [1.5, 1.15, .75], 7); S.light(4, 2.4, -.5, [.8, .6, .4], 4.5); S.light(-4.2, 2.2, 2.4, [.5, .6, .8], 5); S.light(.4, 2.4, -3, [.6, .6, 1.0], 3); S.light(0, 2.4, 3.2, [.5, .55, .7], 5);
+  return { start: [0, 3.2, 0], doors: { exit: L3 } };
+}
+const ROOMS = [buildRoom1, buildRoom2, buildRoom3];
+
+// ===== Spielablauf, Oberfläche, Rätsel-UI, Lernbericht =====
+'use strict';
+const $ = s => document.querySelector(s);
+const h = (tag, attrs = {}, ...kids) => { const e = document.createElement(tag); for (const k in attrs) { if (attrs[k] == null) continue; if (k === 'class') e.className = attrs[k]; else if (k === 'html') e.innerHTML = attrs[k]; else if (k.startsWith('on')) e.addEventListener(k.slice(2), attrs[k]); else e.setAttribute(k, attrs[k]); } kids.flat().forEach(c => c != null && e.append(c.nodeType ? c : document.createTextNode(c))); return e; };
+const shuffle = (a, seed = 1) => { const r = rng(seed * 7919 + 13), b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = r() * (i + 1) | 0;[b[i], b[j]] = [b[j], b[i]]; } return b; };
+const SAVE = 'eu_escape_brief_v1';
+const fmtPct = v => v.toFixed(2).replace('.', ',') + ' %';
+
+const State = { name: '', room: 0, res: {}, texts: {}, started: 0, played: 0, finished: false };
+function save() { try { localStorage.setItem(SAVE, JSON.stringify(State)); } catch (e) { } }
+function load() { try { const s = JSON.parse(localStorage.getItem(SAVE)); if (s && s.res) Object.assign(State, s); return !!(s && s.res); } catch (e) { return false; } }
+const done = id => State.res[id] && State.res[id].done;
+const starCount = () => ORDER.filter(done).length;
+const roomDone = r => ROOMINFO[r].puzzles.every(done);
+
+// ---------- UI-Grundfunktionen ----------
+const UI = {
+  setHover(it) { const el = $('#hint'); if (it) { el.textContent = (matchMedia('(pointer:coarse)').matches ? 'Tippen: ' : 'E / Klick: ') + it.label; el.classList.add('on'); $('#cross').classList.add('on'); } else { el.classList.remove('on'); $('#cross').classList.remove('on'); } },
+  toast(msg, ms = 3200) { const t = $('#toast'); t.innerHTML = msg; t.classList.add('on'); clearTimeout(UI._tt); UI._tt = setTimeout(() => t.classList.remove('on'), ms); },
+  openModal(node, wide) { const m = $('#modal'); m.innerHTML = ''; m.append(node); m.classList.toggle('wide', !!wide); $('#modalwrap').classList.add('on'); modalOpen = true; if (document.pointerLockElement) document.exitPointerLock(); for (const k in keys) keys[k] = false; Joy.x = Joy.y = 0; hideJoy(); m.scrollTop = 0; },
+  closeModal() { $('#modalwrap').classList.remove('on'); modalOpen = false; Game.hud(); save(); },
+};
+
+// ---------- Spiel ----------
+const Game = {
+  doorLamps: {},
+  loadRoom(r, keepPos) {
+    State.room = r; Scene.reset(); const info = ROOMS[r](); Scene.finalize(); this.doorLamps = info.doors;
+    if (!keepPos) { Player.x = info.start[0]; Player.z = info.start[1]; Player.yaw = info.start[2]; Player.pitch = -.05; }
+    // Türen zuweisen
+    const d = ROOMINFO[r].door; Scene.inter.filter(i => i.id === d).forEach(i => i.action = () => this.door(r));
+    this.hud(); save();
+  },
+  door(r) {
+    if (!roomDone(r)) { const miss = ROOMINFO[r].puzzles.filter(p => !done(p)).length; UI.toast(`🔒 Die Tür ist verschlossen. Es fehlen noch <b>${miss}</b> Stern${miss > 1 ? 'e' : ''} in diesem Raum.`); return; }
+    if (r === 2) { this.finale(); return; }
+    fadeTarget = 0; UI.toast('Die Tür öffnet sich …', 1500);
+    setTimeout(() => { this.loadRoom(r + 1); fadeTarget = 1; this.roomIntro(r + 1); }, 650);
+  },
+  hud() {
+    const r = State.room; $('#roomname').textContent = ROOMINFO[r].name; $('#roomgoal').textContent = ROOMINFO[r].goal;
+    const st = $('#stars'); st.innerHTML = ''; ORDER.forEach((p, i) => st.append(h('span', { class: 'st' + (done(p) ? ' on' : '') + (Math.floor(i / 4) === r ? ' cur' : ''), title: PUZ[p].title }, '★')));
+    $('#starnum').textContent = `${starCount()} / 12`;
+    // Türlampen & Sterne in Raum 3
+    for (const k in this.doorLamps) this.doorLamps[k].tint = roomDone(r) ? [.2, 1, .3] : [1, .15, .1];
+    if (r === 2) starMeshes.forEach((m, i) => m.tint = done(ORDER[i]) ? [1, .8, .1] : [.25, .22, .1]);
+    const list = $('#tasks'); list.innerHTML = ''; ROOMINFO[r].puzzles.forEach(p => list.append(h('li', { class: done(p) ? 'ok' : '' }, (done(p) ? '★ ' : '☆ ') + PUZ[p].title)));
+  },
+  roomIntro(r) {
+    const texts = [
+      'Du bist bei einer Exkursion im <b>Europa-Archiv</b> zurückgeblieben – die Sicherheitstüren haben sich geschlossen. Archivarin L. Hofer hat dir eine Nachricht hinterlassen: Jede gelöste Aufgabe lässt einen der <b>12 Sterne der Europaflagge</b> aufleuchten. Mit allen Sternen eines Raumes öffnet sich die nächste Tür.<br><br>Du beginnst im <b>Archiv „Wien 1945–1995“</b>. Untersuche die leuchtenden Gegenstände.',
+      'Du stehst im <b>Saal der Institutionen in Brüssel</b>. Hier erfährst du, wer in der EU entscheidet und wie Mehrheiten zustande kommen.',
+      'Willkommen im <b>Café Europa</b> – Wien, 2026. Was bedeutet die EU im Alltag? Was ist Fakt, was Mythos? Die Ausgangstür öffnet sich, wenn alle 12 Sterne leuchten.'];
+    const n = h('div', {}, h('h2', {}, ROOMINFO[r].name), h('p', { html: texts[r] }), h('ul', { class: 'tasklist' }, ROOMINFO[r].puzzles.map(p => h('li', {}, h('b', {}, PUZ[p].title), ' – ', PUZ[p].where))), h('div', { class: 'btns' }, h('button', { class: 'pri', onclick: () => UI.closeModal() }, 'Los geht’s')));
+    UI.openModal(n);
+  },
+  note() { this.roomIntro(0); },
+  // ---------- Rätsel öffnen ----------
+  open(id) {
+    const P = PUZ[id]; if (!P) return;
+    const R = State.res[id] || (State.res[id] = { done: false, stage: 0, hints: 0, attempts: 0, guided: false });
+    const root = h('div', { class: 'puz' });
+    const head = h('div', { class: 'phead' }, h('div', {}, h('div', { class: 'tag' }, `Raum ${P.room + 1} · ${P.afb}`), h('h2', {}, P.title)), h('button', { class: 'x', onclick: () => UI.closeModal(), 'aria-label': 'Schließen' }, '✕'));
+    root.append(head);
+    if (R.done) {
+      root.append(h('div', { class: 'okbox', html: '★ Bereits gelöst' + (R.guided ? ' (geführt)' : R.hints ? ' (mit Hilfe)' : ' (selbstständig)') + '.' }), h('div', { class: 'learn', html: '<b>Das hast du gelernt:</b> ' + P.learn }));
+      if (State.texts[id]) root.append(h('div', { class: 'mytext' }, h('b', {}, 'Dein Text:'), h('p', {}, State.texts[id])));
+      root.append(h('div', { class: 'btns' }, h('button', { class: 'pri', onclick: () => UI.closeModal() }, 'Schließen')));
+      UI.openModal(root, true); return;
+    }
+    root.append(h('p', { class: 'intro', html: P.intro }));
+    const body = h('div'); root.append(body);
+    const renderStage = () => {
+      body.innerHTML = ''; const st = P.stages[R.stage]; st._hint = 0;
+      if (P.stages.length > 1) body.append(h('div', { class: 'stagebar' }, P.stages.map((_, i) => h('span', { class: i < R.stage ? 'd' : i === R.stage ? 'c' : '' }, `Teil ${i + 1}`))));
+      if (st.source) body.append(h('div', { html: st.source }));
+      body.append(h('p', { class: 'prompt', html: st.prompt }));
+      const fb = h('div', { class: 'fb' }); const hintBox = h('div', { class: 'hintbox' });
+      const ctl = STAGES[st.type](st, body, fb, id);
+      const btnHint = h('button', { class: 'ghost', onclick: () => {
+        if (st._hint < st.hints.length) { hintBox.append(h('div', { class: 'h', html: (st._hint === 0 ? '💡 <b>Hinweis:</b> ' : '📘 <b>Inhaltliche Hilfe:</b> ') + st.hints[st._hint] })); st._hint++; R.hints++; if (st._hint >= st.hints.length && ctl.solve) btnHint.textContent = 'Lösung zeigen'; save(); }
+        else if (!ctl.solve) btnHint.disabled = true;
+        else { ctl.solve(); R.guided = true; fb.className = 'fb info'; fb.innerHTML = 'Die Lösung ist jetzt eingetragen. Lies sie dir genau durch und klicke dann auf „Prüfen“.'; btnHint.disabled = true; save(); }
+      } }, 'Hinweis');
+      if (st.type === 'write' && st._hint >= st.hints.length) btnHint.disabled = true;
+      const btnCheck = h('button', { class: 'pri', onclick: () => {
+        const r = ctl.check(); if (r === null) return; R.attempts++;
+        if (r === true || (r && r.ok)) {
+          fb.className = 'fb ok'; fb.innerHTML = '✔ Richtig! ' + (st.explain || '') + (r.msg ? '<br>' + r.msg : '');
+          btnCheck.remove(); btnHint.remove();
+          const next = h('button', { class: 'pri', onclick: () => { R.stage++; if (R.stage >= P.stages.length) this.solved(id); else renderStage(); } }, R.stage + 1 >= P.stages.length ? 'Stern einsammeln ★' : 'Weiter');
+          bar.append(next); next.focus();
+        } else { fb.className = 'fb no'; fb.innerHTML = (r && r.msg) || 'Noch nicht ganz. Prüfe die markierten Stellen.'; }
+        save();
+      } }, st.type === 'write' ? 'Abgeben' : 'Prüfen');
+      const bar = h('div', { class: 'btns' }, btnHint, btnCheck);
+      body.append(hintBox, fb, bar);
+    };
+    renderStage(); UI.openModal(root, true);
+  },
+  solved(id) {
+    const R = State.res[id]; R.done = true; R.time = Date.now(); save();
+    const P = PUZ[id]; const n = h('div', { class: 'solved' }, h('div', { class: 'bigstar' }, '★'), h('h2', {}, 'Ein Stern leuchtet auf!'), h('p', {}, `„${P.title}“ ist gelöst. ${starCount()} von 12 Sternen.`), h('div', { class: 'learn', html: '<b>Merke:</b> ' + P.learn }));
+    const r = P.room; if (roomDone(r)) n.append(h('p', { class: 'okbox' }, r < 2 ? '🔓 Alle Sterne dieses Raumes leuchten – die Tür ist jetzt offen!' : '🔓 Alle 12 Sterne leuchten – der Ausgang ist offen!'));
+    n.append(h('div', { class: 'btns' }, h('button', { class: 'pri', onclick: () => UI.closeModal() }, 'Weiter erkunden')));
+    UI.openModal(n); this.hud();
+  },
+  finale() {
+    State.finished = true; save();
+    const n = h('div', { class: 'solved' }, h('div', { class: 'flag' }, Array.from({ length: 12 }, (_, i) => h('span', { style: `transform:rotate(${i * 30}deg) translateY(-62px) rotate(${-i * 30}deg);animation-delay:${i * .12}s` }, '★'))),
+      h('h2', {}, 'Geschafft – du bist draußen!'), h('p', {}, 'Alle zwölf Sterne leuchten. Du hast Österreichs Weg in die EU nachvollzogen, die Institutionen kennengelernt und EU-Recht im Alltag angewendet.'),
+      h('div', { class: 'btns' }, h('button', { class: 'pri', onclick: () => Report.show() }, 'Abschlussbericht anzeigen'), h('button', { onclick: () => UI.closeModal() }, 'Weiter umsehen')));
+    UI.openModal(n);
+  },
+  menu() {
+    const r = State.room;
+    const avail = ORDER.filter(p => PUZ[p].room <= r);
+    const n = h('div', {}, h('div', { class: 'phead' }, h('h2', {}, 'Menü'), h('button', { class: 'x', onclick: () => UI.closeModal() }, '✕')),
+      h('h3', {}, 'Aufgaben'), h('p', { class: 'small' }, 'Für Geräte, auf denen die 3D-Steuerung schwerfällt: Aufgaben lassen sich hier auch direkt öffnen.'),
+      h('div', { class: 'grid2' }, avail.map(p => h('button', { class: 'taskbtn' + (done(p) ? ' ok' : ''), onclick: () => this.open(p) }, (done(p) ? '★ ' : '☆ ') + PUZ[p].title, h('small', {}, PUZ[p].where)))),
+      roomDone(r) ? h('button', { class: 'pri', style: 'margin-top:10px', onclick: () => { UI.closeModal(); this.door(r); } }, r < 2 ? 'Durch die Tür in den nächsten Raum' : 'Zum Ausgang') : '',
+      h('h3', {}, 'Steuerung'), h('p', { class: 'small', html: CONTROLS }),
+      h('div', { class: 'btns' }, h('button', { onclick: () => Report.show() }, 'Lernbericht anzeigen'), h('button', { onclick: () => { if (confirm('Wirklich neu beginnen? Der Fortschritt wird gelöscht.')) { try { localStorage.removeItem(SAVE); } catch (e) { } location.reload(); } } }, 'Neu beginnen')));
+    UI.openModal(n, true);
+  },
+};
+const CONTROLS = '<b>Computer:</b> W A S D bzw. Pfeiltasten zum Gehen, Maus ziehen zum Umsehen (Doppelklick = Maus einfangen, Esc = freigeben), Klick oder E zum Untersuchen.<br><b>Tablet/Handy:</b> Links ziehen = gehen (Joystick), rechts wischen = umsehen, Gegenstand antippen = untersuchen.';
+
+// ---------- Rätseltypen ----------
+const STAGES = {
+  order(st, body, fb, id) {
+    let cur = shuffle(st.items.map((t, i) => i), id.length + st.items.length); if (cur.every((v, i) => v === i)) cur.reverse();
+    const list = h('ol', { class: 'order' }); body.append(list);
+    const draw = (mark) => { list.innerHTML = ''; cur.forEach((it, pos) => { const li = h('li', { class: mark ? (it === pos ? 'good' : 'bad') : '' }, h('span', { class: 'n' }, pos + 1), h('span', { class: 't' }, st.items[it]), h('span', { class: 'mv' }, h('button', { 'aria-label': 'nach oben', disabled: pos === 0 ? '' : null, onclick: () => { [cur[pos - 1], cur[pos]] = [cur[pos], cur[pos - 1]]; draw(); } }, '▲'), h('button', { 'aria-label': 'nach unten', disabled: pos === cur.length - 1 ? '' : null, onclick: () => { [cur[pos + 1], cur[pos]] = [cur[pos], cur[pos + 1]]; draw(); } }, '▼'))); list.append(li); }); };
+    draw();
+    return { check() { const ok = cur.filter((v, i) => v === i).length; draw(true); return ok === cur.length ? true : { ok: false, msg: `${ok} von ${cur.length} Karten liegen an der richtigen Stelle (grün).` }; }, solve() { cur = st.items.map((_, i) => i); draw(); } };
+  },
+  mc(st, body, fb, id) {
+    const sel = st.qs.map(() => -1); const boxes = [];
+    st.qs.forEach((q, qi) => { const opts = shuffle(q.opts.map((o, i) => i), qi + id.length * 3); const box = h('div', { class: 'q' }, h('div', { class: 'qq' }, `${qi + 1}. ${q.q}`)); const fbq = h('div', { class: 'qfb' });
+      const btns = opts.map(oi => { const b = h('button', { class: 'opt', onclick: () => { sel[qi] = oi; btns.forEach(x => x.classList.remove('sel', 'good', 'bad')); b.classList.add('sel'); fbq.textContent = ''; } }, q.opts[oi].t); b._oi = oi; return b; });
+      box.append(...btns, fbq); boxes.push({ btns, fbq }); body.append(box); });
+    return { check() { if (sel.some(s => s < 0)) { fb.className = 'fb info'; fb.textContent = 'Beantworte zuerst alle Fragen.'; return null; } let ok = 0;
+      st.qs.forEach((q, qi) => { const o = q.opts[sel[qi]]; const b = boxes[qi].btns.find(x => x._oi === sel[qi]); if (o.ok) { ok++; b.classList.add('good'); boxes[qi].fbq.textContent = ''; } else { b.classList.add('bad'); boxes[qi].fbq.textContent = o.fb || 'Das stimmt nicht.'; } });
+      return ok === st.qs.length ? true : { ok: false, msg: `${ok} von ${st.qs.length} Antworten sind richtig. Lies die Rückmeldungen bei den rot markierten Antworten.` }; },
+      solve() { st.qs.forEach((q, qi) => { const oi = q.opts.findIndex(o => o.ok); sel[qi] = oi; boxes[qi].btns.forEach(x => x.classList.toggle('sel', x._oi === oi)); }); } };
+  },
+  cat(st, body, fb, id) {
+    const items = shuffle(st.items.map((_, i) => i), id.length + 5); const sel = {}; const rows = {};
+    const tbl = h('div', { class: 'cat' }); body.append(tbl);
+    items.forEach(i => { const it = st.items[i]; const chips = st.cats.map((c, ci) => { const b = h('button', { class: 'chip', onclick: () => { sel[i] = ci; chips.forEach(x => x.classList.remove('sel')); b.classList.add('sel'); row.classList.remove('good', 'bad'); note.textContent = ''; } }, c); return b; });
+      const note = h('div', { class: 'qfb' }); const row = h('div', { class: 'catrow' }, h('div', { class: 't' }, it.t), h('div', { class: 'chips' }, chips), note); rows[i] = { row, chips, note }; tbl.append(row); });
+    return { check() { if (Object.keys(sel).length < st.items.length) { fb.className = 'fb info'; fb.textContent = 'Ordne zuerst alle Aussagen zu.'; return null; } let ok = 0;
+      st.items.forEach((it, i) => { const good = sel[i] === it.c; rows[i].row.classList.toggle('good', good); rows[i].row.classList.toggle('bad', !good); if (good) { ok++; if (it.fb) rows[i].note.textContent = it.fb; } });
+      return ok === st.items.length ? true : { ok: false, msg: `${ok} von ${st.items.length} richtig zugeordnet. Überprüfe die rot markierten Zeilen.` }; },
+      solve() { st.items.forEach((it, i) => { sel[i] = it.c; rows[i].chips.forEach((x, ci) => x.classList.toggle('sel', ci === it.c)); }); } };
+  },
+  assign(st, body, fb, id) {
+    const sels = []; const tbl = h('div', { class: 'assign' }); body.append(tbl);
+    st.rows.forEach((r, ri) => { const row = h('div', { class: 'arow' }, h('div', { class: 'aname' }, r.t)); const ss = st.cols.map((c, ci) => { const order = shuffle(c.opts.map((_, i) => i), ci * 3 + 2); const s = h('select', { 'aria-label': c.name + ' für ' + r.t }, h('option', { value: '-1' }, `– ${c.name} wählen –`), order.map(oi => h('option', { value: oi }, c.opts[oi]))); s.addEventListener('change', () => row.classList.remove('good', 'bad')); row.append(h('label', {}, h('span', {}, c.name), s)); return s; }); sels.push({ row, ss }); tbl.append(row); });
+    return { check() { if (sels.some(x => x.ss.some(s => s.value === '-1'))) { fb.className = 'fb info'; fb.textContent = 'Fülle zuerst alle Felder aus.'; return null; } let ok = 0;
+      st.rows.forEach((r, ri) => { const good = sels[ri].ss.every((s, ci) => +s.value === r.a[ci]); sels[ri].row.classList.toggle('good', good); sels[ri].row.classList.toggle('bad', !good); if (good) ok++; });
+      return ok === st.rows.length ? true : { ok: false, msg: `${ok} von ${st.rows.length} Institutionen vollständig richtig.` }; },
+      solve() { st.rows.forEach((r, ri) => sels[ri].ss.forEach((s, ci) => s.value = r.a[ci])); } };
+  },
+  qmv(st, body, fb, id) {
+    let ti = 0; let yes = new Set(); const wrap = h('div', { class: 'qmv' }); body.append(wrap);
+    const task = h('div', { class: 'qtask' }); const grid = h('div', { class: 'cgrid' }); const meters = h('div', { class: 'meters' }); const act = h('div', { class: 'qact' });
+    wrap.append(task, meters, grid, act);
+    const calc = () => { const n = yes.size; const p = [...yes].reduce((s, c) => s + POP[c], 0); const no = ALL.length - n; const pass = (n >= 15 && p >= 65) || (no < 4 && n > 0); return { n, p, no, pass }; };
+    const draw = () => { const T = st.tasks[ti]; task.innerHTML = `<b>${ti + 1}/${st.tasks.length}</b> ${T.t}`; grid.innerHTML = '';
+      ALL.forEach(c => grid.append(h('button', { class: 'cty ' + (yes.has(c) ? 'y' : 'n') + (T.build ? '' : ' lock'), title: NAMES[c], onclick: () => { if (!T.build) return; if (yes.has(c)) yes.delete(c); else yes.add(c); draw(); } }, h('b', {}, c), h('small', {}, fmtPct(POP[c])))));
+      const r = calc(); meters.innerHTML = `<div class="m"><div class="ml">Ja-Staaten: <b>${r.n} / 27</b> (Ziel ≥ 15)</div><div class="bar"><i style="width:${r.n / 27 * 100}%" class="${r.n >= 15 ? 'g' : 'r'}"></i><s style="left:${15 / 27 * 100}%"></s></div></div>
+        <div class="m"><div class="ml">Bevölkerung der Ja-Staaten: <b>${fmtPct(r.p)}</b> (Ziel ≥ 65 %)</div><div class="bar"><i style="width:${r.p}%" class="${r.p >= 65 ? 'g' : 'r'}"></i><s style="left:65%"></s></div></div>
+        <div class="m"><div class="ml">Nein-Staaten: <b>${r.no}</b> (Sperrminorität braucht ≥ 4)</div></div>`;
+      act.innerHTML = '';
+      if (!T.build) { ['abgelehnt', 'angenommen'].forEach((l, v) => act.append(h('button', { class: 'chip big', onclick: () => { if (v === T.ans) { fb.className = 'fb ok'; fb.innerHTML = '✔ ' + T.fb; ti++; act.innerHTML = ''; act.append(h('button', { class: 'pri', onclick: () => { fb.className = 'fb'; fb.innerHTML = ''; setup(); } }, 'Nächster Fall')); } else { fb.className = 'fb no'; fb.innerHTML = 'Nein. Prüfe beide Anzeigen der Maschine – und denk an die Regel zur Sperrminorität.'; State.res[id].attempts++; } } }, l))); }
+      else act.append(h('div', { class: 'small' }, 'Status der Maschine: ', h('b', { class: r.pass ? 'gtxt' : 'rtxt' }, r.pass ? 'qualifizierte Mehrheit erreicht – Vorlage angenommen' : 'keine qualifizierte Mehrheit – Vorlage blockiert')));
+    };
+    const setup = () => { if (ti >= st.tasks.length) return; const T = st.tasks[ti]; yes = new Set(T.build ? ALL : T.yes); draw(); $('#modal').querySelector('.btns .pri').style.display = T.build ? '' : 'none'; };
+    setTimeout(setup, 0);
+    return { check() { const T = st.tasks[ti]; if (!T || !T.build) { fb.className = 'fb info'; fb.textContent = 'Löse zuerst die Fälle A bis C mit den Knöpfen „angenommen“/„abgelehnt“.'; return null; }
+      const no = ALL.filter(c => !yes.has(c)); const r = calc(); const noP = no.reduce((s, c) => s + POP[c], 0);
+      if (!no.includes('AT')) return { ok: false, msg: 'Österreich muss zu den Nein-Staaten gehören.' };
+      if (no.length !== 4) return { ok: false, msg: `Du hast ${no.length} Nein-Staaten gewählt – gesucht sind genau vier.` };
+      if (r.pass) return { ok: false, msg: `Die vier Nein-Staaten vertreten nur ${fmtPct(noP)} der Bevölkerung – zu wenig. Die Ja-Seite erreicht noch 65 %.` };
+      return { ok: true, msg: `Deine Sperrminorität (${no.map(c => NAMES[c]).join(', ')}) vertritt ${fmtPct(noP)} der EU-Bevölkerung. Ohne mindestens einen großen Staat wäre das unmöglich.` }; },
+      solve() { while (ti < st.tasks.length - 1) ti++; yes = new Set(without('AT', 'DE', 'FR', 'NL')); draw(); $('#modal').querySelector('.btns .pri').style.display = ''; } };
+  },
+  write(st, body, fb, id) {
+    const ta = h('textarea', { rows: 10, placeholder: 'Schreibe hier deinen Text …' }); ta.value = State.texts[id] || ''; const cnt = h('div', { class: 'cnt' });
+    const upd = () => { const n = ta.value.trim().length; cnt.textContent = `${n} Zeichen (mindestens ${st.min})`; cnt.classList.toggle('okc', n >= st.min); State.texts[id] = ta.value; };
+    ta.addEventListener('input', () => { upd(); save(); }); upd();
+    body.append(h('div', { class: 'op' }, h('b', {}, 'Operator: ' + st.op), ' – ', OPS[st.op] || ''), ta, cnt);
+    let phase = 0; const hz = h('div', { class: 'horizon' });
+    return { check() { if (ta.value.trim().length < st.min) { fb.className = 'fb info'; fb.textContent = `Dein Text ist noch zu kurz (${ta.value.trim().length}/${st.min} Zeichen).`; return null; }
+      if (phase === 0) { phase = 1; hz.innerHTML = '<b>Selbstkontrolle – Erwartungshorizont:</b> Hake ab, was dein Text enthält. Du kannst ihn noch überarbeiten und dann erneut abgeben.'; st.horizon.forEach(x => hz.append(h('label', { class: 'hz' }, h('input', { type: 'checkbox' }), ' ' + x))); body.insertBefore(hz, fb); fb.className = 'fb info'; fb.textContent = 'Vergleiche deinen Text mit dem Erwartungshorizont. Klicke danach erneut auf „Abgeben“.'; return null; }
+      State.texts[id] = ta.value.trim(); State.res[id].selfcheck = [...hz.querySelectorAll('input')].filter(x => x.checked).length + '/' + st.horizon.length;
+      return { ok: true, msg: 'Dein Text wurde im Lernbericht gespeichert. Deine Lehrkraft gibt dir dazu Rückmeldung.' }; } };
+  },
+};
+const OPS = { 'Erörtere': 'Eine Problemstellung von verschiedenen Seiten betrachten, Pro- und Contra-Argumente abwägen und zu einem begründeten Ergebnis kommen (AFB III).', 'Analysiere und beurteile': 'Zusammenhänge kriterienorientiert herausarbeiten und anschließend mit begründeten Kriterien zu einem eigenen Urteil kommen (AFB II–III).', 'Nimm Stellung': 'Zu einer Frage eine eigene, begründete Position beziehen und sich mit Gegenargumenten auseinandersetzen (AFB III).' };
+
+// ---------- Lernbericht ----------
+const Report = {
+  html() {
+    const mode = id => { const r = State.res[id]; if (!r || !r.done) return ['offen', 'm0']; if (r.guided) return ['geführt', 'm3']; if (r.hints) return ['mit Hilfe', 'm2']; return ['selbstständig', 'm1']; };
+    const self = ORDER.filter(id => mode(id)[0] === 'selbstständig').length; const mins = Math.round(((State.played || 0) + (Date.now() - sessionStart)) / 60000);
+    let s = `<div class="rhead"><div><h1>Abschluss- und Lernbericht</h1><div class="sub">Der Brief nach Brüssel – Escape Game zu Österreich und der EU · 12. Schulstufe</div></div><div class="rstars">${'★'.repeat(starCount())}${'☆'.repeat(12 - starCount())}</div></div>
+      <table class="meta"><tr><td>Name</td><td><b>${esc(State.name || '—')}</b></td><td>Datum</td><td>${new Date().toLocaleDateString('de-AT')}</td></tr><tr><td>Sterne</td><td>${starCount()} / 12 (${self} selbstständig)</td><td>Spielzeit</td><td>ca. ${mins} Minuten</td></tr></table>
+      <h2>Übersicht der Aufgaben</h2><table class="res"><tr><th>Raum</th><th>Aufgabe</th><th>AFB</th><th>Status</th><th>Prüfversuche</th><th>Hinweise</th></tr>`;
+    ORDER.forEach(id => { const P = PUZ[id], r = State.res[id] || {}; const [m, c] = mode(id); s += `<tr><td>${P.room + 1}</td><td>${P.title}</td><td>${P.afb}</td><td class="${c}">${m}</td><td>${r.attempts || 0}</td><td>${r.hints || 0}</td></tr>`; });
+    s += `</table><h2>Schriftliche Arbeitsaufträge</h2>`;
+    ['r1_text', 'r2_text', 'r3_text'].forEach(id => { const st = PUZ[id].stages[0], r = State.res[id] || {}; s += `<div class="wt"><h3>${PUZ[id].title} <span>(${st.op}${r.selfcheck ? ' · Selbstkontrolle: ' + r.selfcheck + ' Punkte abgehakt' : ''})</span></h3><p class="task">${st.prompt}</p><div class="ans">${State.texts[id] ? esc(State.texts[id]).replace(/\n/g, '<br>') : '<i>— noch nicht bearbeitet —</i>'}</div><div class="fbline">Rückmeldung der Lehrkraft: ______________________________________________</div></div>`; });
+    s += `<h2>Lernteil: Das Wichtigste in Kürze</h2>`;
+    ROOMINFO.forEach((R, ri) => { s += `<h3>Raum ${ri + 1}: ${R.name}</h3><ul>`; R.puzzles.forEach(id => s += `<li>${PUZ[id].learn}</li>`); s += `</ul>`; });
+    s += `<h2>Was ist belegt, was ist erfunden?</h2>${BELEGT}<h2>Quellen</h2><ul class="src">${SOURCES.map(([t, u]) => `<li>${t}<br><span>${u}</span></li>`).join('')}</ul>
+      <p class="note"><b>Hinweis für Lehrkräfte:</b> Der Bericht ist keine Note. „Mit Hilfe“ = Hinweise genutzt; „geführt“ = Lösung wurde angezeigt. Die schriftlichen Aufträge (AFB III) sind für die Rückmeldung durch die Lehrkraft gedacht. Stand der Daten: Dezember 2026.</p>`;
+    return s;
+  },
+  show() {
+    const n = h('div', {}, h('div', { class: 'phead noprint' }, h('h2', {}, 'Lernbericht'), h('button', { class: 'x', onclick: () => UI.closeModal() }, '✕')),
+      h('p', { class: 'small noprint', html: 'So speicherst du den Bericht als PDF: „Drucken / als PDF speichern“ antippen und als Drucker „Als PDF speichern“ wählen. Auf iPad/iPhone: im Druckfenster „Teilen“ → „In Dateien sichern“.' }),
+      h('div', { class: 'btns noprint' }, h('button', { class: 'pri', onclick: () => { $('#printarea').innerHTML = Report.html(); window.print(); } }, 'Drucken / als PDF speichern')),
+      h('div', { class: 'report', html: this.html() }));
+    UI.openModal(n, true);
+  }
+};
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+// ---------- Start ----------
+let sessionStart = Date.now();
+function boot() {
+  mkTextures();
+  const had = load();
+  const st = $('#start'); $('#ctrlinfo').innerHTML = CONTROLS;
+  if (had && State.name) { $('#pname').value = State.name; $('#btnstart').textContent = `Weiterspielen (${starCount()}/12 Sterne)`; $('#btnnew').style.display = ''; }
+  $('#btnnew').onclick = () => { try { localStorage.removeItem(SAVE); } catch (e) { } location.reload(); };
+  $('#btnteacher').onclick = () => $('#teacher').classList.toggle('on');
+  $('#btnstart').onclick = () => {
+    State.name = $('#pname').value.trim(); if (!State.name) { $('#pname').focus(); $('#pname').classList.add('err'); return; }
+    if (!State.started) State.started = Date.now();
+    st.classList.add('off'); setTimeout(() => st.remove(), 600);
+    Game.loadRoom(State.room || 0); requestAnimationFrame(frame);
+    if (!had || !starCount()) Game.roomIntro(State.room || 0); else UI.toast(`Willkommen zurück, ${esc(State.name)}!`);
+  };
+  $('#menubtn').onclick = () => Game.menu();
+  addEventListener('beforeunload', () => { State.played = (State.played || 0) + (Date.now() - sessionStart); sessionStart = Date.now(); save(); });
+  $('#modalwrap').addEventListener('mousedown', e => { if (e.target.id === 'modalwrap') UI.closeModal(); });
+}
+boot();
+
+</script>
+</body>
+</html>
